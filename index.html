@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Two-Object Express</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{
+  --paper:#f3ead8; --card:#fffaf0; --kraft:#d6a771; --kraft-d:#b9864f; --kraft-l:#e6c497;
+  --ink:#1a2340; --muted:#6c7391; --line:#1a234022;
+  --io:#1f6feb;   /* indirect object = the person (blue) */
+  --do:#f2a100;   /* direct object = the package (amber) */
+  --ok:#1f6feb; --bad:#1a2340;
+  --shadow:0 6px 0 #1a234018, 0 18px 40px #1a23401f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Outfit',system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow:hidden;
+  background-image:radial-gradient(#1a23400f 1.5px,transparent 1.5px);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.fat{font-family:'Bagel Fat One','Outfit',sans-serif;font-weight:400}
+.mono{font-family:'DM Mono',monospace}
+.io{color:var(--io);font-weight:800;border-bottom:4px solid var(--io)}
+.do{background:var(--do);color:var(--ink);font-weight:800;padding:0 .25em;border-radius:6px}
+.prep{font-family:'DM Mono',monospace;font-weight:500;border:2px dashed var(--ink);padding:0 .3em;border-radius:6px;background:#fff}
+.x{text-decoration:line-through;text-decoration-thickness:3px;opacity:.55}
+
+/* ===================== HOST ===================== */
+#host{display:none;height:100vh;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:auto minmax(0,1fr) auto;gap:14px 20px;padding:16px 20px}
+#host.on{display:grid}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:26px;line-height:1;display:flex;align-items:center;gap:10px}
+.logo .box{display:inline-grid;place-items:center;width:42px;height:42px;background:var(--kraft);border:3px solid var(--ink);border-radius:10px;font-size:22px;transform:rotate(-6deg);box-shadow:3px 3px 0 var(--ink)}
+.logo em{font-style:normal;color:var(--io)}
+.joinchip{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
+.joinchip b{font-family:'DM Mono';letter-spacing:4px;background:var(--ink);color:var(--paper);padding:4px 12px;border-radius:999px;font-size:18px}
+.legend{display:flex;gap:14px;font-size:14px;font-weight:500}
+#stagebox{position:relative;min-width:0;min-height:0;overflow:auto;scrollbar-width:none}
+#stagebox::-webkit-scrollbar,#board::-webkit-scrollbar{display:none}
+#stage{padding:4px 12px 12px 4px}
+.ftr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ftr .hint{color:var(--muted);font-size:14px}
+.ftr .right{display:flex;gap:10px;align-items:center}
+.sq{width:46px;height:46px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-size:18px;box-shadow:3px 3px 0 var(--ink)}
+.sq:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.go{font-family:'Bagel Fat One','Outfit';font-size:22px;padding:10px 30px;border-radius:14px;background:var(--do);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s;white-space:nowrap}
+.go:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.go:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.go.blue{background:var(--io);color:#fff}
+.go.nudge{animation:nudge .5s}
+@keyframes nudge{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.enter{animation:enter .55s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(-18px) scale(.97)}to{opacity:1;transform:none}}
+.kicker{font-family:'DM Mono';letter-spacing:3px;text-transform:uppercase;font-size:14px;color:var(--muted)}
+
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:26px;align-items:start;padding:10px 8px}
+.mega{font-size:clamp(52px,7.2vw,112px);line-height:.98;margin:8px 0 18px}
+.mega span{color:var(--io);display:inline-block;animation:wob 3s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-2deg) translateY(-4px)}}
+.sub{font-size:clamp(17px,1.5vw,22px);max-width:620px;line-height:1.5}
+.ticket{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:18px;text-align:center;box-shadow:8px 8px 0 var(--ink);transform:rotate(2deg);position:relative}
+.ticket:before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:26px;background:var(--do);opacity:.85;transform:translateX(-50%) rotate(-3deg);border:2px solid #1a234033}
+.ticket .qr{width:100%;aspect-ratio:1;background:#fff;border:2px solid var(--ink);border-radius:10px;display:grid;place-items:center;overflow:hidden;font-size:60px}
+.ticket .qr svg{width:100%;height:100%}
+.ticket .url{font-family:'DM Mono';font-size:12px;word-break:break-all;margin:10px 0 4px;color:var(--muted)}
+.ticket .code{font-family:'DM Mono';font-weight:500;font-size:44px;letter-spacing:8px}
+.crew-h{margin:22px 0 10px;font-weight:800;font-size:18px;display:flex;gap:10px;align-items:center}
+.crew{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:5px 14px 5px 6px;font-weight:700;animation:popin .5s cubic-bezier(.2,1.6,.4,1) both}
+.cchip i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+@keyframes popin{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+.demo{margin-top:14px;font-size:13px;background:#fff;border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;line-height:1.45;text-align:left}
+.road{position:relative;margin-top:22px;height:56px;border-radius:14px;background:var(--ink);overflow:hidden;pointer-events:none}
+.road:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed #f3ead877;animation:dash 1s linear infinite}
+@keyframes dash{to{transform:translateX(-24px)}}
+.van{position:absolute;top:8px;font-size:32px;animation:drive linear infinite}
+.van i{font-style:normal;display:inline-block;transform:scaleX(-1);animation:bump .35s ease-in-out infinite alternate}
+@keyframes drive{from{left:-60px}to{left:105%}}
+@keyframes bump{to{transform:scaleX(-1) translateY(-3px)}}
+
+/* intro */
+.intro{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:26px 30px;box-shadow:8px 8px 0 var(--ink)}
+.intro h1{font-size:clamp(38px,4.6vw,68px);line-height:1;margin:6px 0 4px}
+.intro .meta{color:var(--muted);font-family:'DM Mono';font-size:14px;margin-bottom:16px}
+.lesson{font-size:clamp(17px,1.55vw,23px);line-height:1.5}
+.lesson p{margin-bottom:10px;animation:enter .5s both}
+.lesson p:nth-child(2){animation-delay:.12s}
+.strip{display:flex;align-items:center;gap:0;margin:8px 0 16px;background:var(--kraft-l);border:2px solid var(--ink);border-radius:16px;padding:12px 18px;position:relative;overflow:hidden}
+.strip .end{display:flex;flex-direction:column;align-items:center;font-size:34px;line-height:1;z-index:1}
+.strip .end small{font-family:'DM Mono';font-size:11px;letter-spacing:1px;margin-top:4px;background:var(--card);padding:2px 8px;border-radius:999px;border:1.5px solid var(--ink)}
+.strip .track{flex:1;height:4px;margin:0 14px;border-top:4px dashed var(--ink);opacity:.35}
+.strip .pkg{position:absolute;top:8px;font-size:34px;animation:deliver 3s cubic-bezier(.6,0,.3,1) infinite}
+.strip .pkg small{display:block;font-family:'DM Mono';font-size:11px;background:var(--do);border:1.5px solid var(--ink);border-radius:999px;padding:1px 8px;text-align:center}
+@keyframes deliver{0%{left:70px;transform:scale(.6);opacity:0}12%{opacity:1;transform:scale(1)}80%{left:calc(100% - 150px);transform:scale(1) rotate(8deg);opacity:1}92%,100%{left:calc(100% - 120px);transform:scale(.3);opacity:0}}
+.examples{display:grid;gap:10px;margin:14px 0 4px}
+.ex{background:#fff;border:2px solid var(--ink);border-left:10px solid var(--kraft);border-radius:12px;padding:10px 16px;font-size:clamp(18px,1.7vw,25px);animation:slide .5s cubic-bezier(.2,1.2,.3,1) both}
+.ex:nth-child(1){animation-delay:.25s}.ex:nth-child(2){animation-delay:.4s}.ex:nth-child(3){animation-delay:.55s}
+.ex small{display:block;font-family:'DM Mono';font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:6px;margin-top:14px}
+.dots span{width:36px;height:8px;border-radius:4px;border:2px solid var(--ink);background:#fff}
+.dots .done{background:var(--io)} .dots .cur{background:var(--do)}
+
+/* question */
+.qwrap{padding:0}
+.q-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sent{font-family:'DM Mono';font-weight:500;background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-size:16px}
+.sent.bump{animation:bumpc .3s}
+@keyframes bumpc{50%{transform:scale(1.18)}}
+.roadtimer{position:relative;height:46px;background:var(--ink);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.roadtimer:before{content:"";position:absolute;left:54px;right:76px;top:50%;border-top:3px dashed #f3ead866}
+.roadtimer .house{position:absolute;left:10px;top:5px;font-size:28px}
+.roadtimer .truck{position:absolute;top:5px;font-size:28px;will-change:left}
+.roadtimer .truck i{font-style:normal;display:inline-block;animation:bump2 .3s ease-in-out infinite alternate}
+@keyframes bump2{to{transform:translateY(-2px)}}
+.roadtimer b{position:absolute;right:0;top:0;bottom:0;display:grid;place-items:center;width:70px;background:var(--ink);font-family:'DM Mono';color:var(--paper);font-size:18px;z-index:2}
+.roadtimer.low b{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{color:var(--do);transform:scale(1.15)}}
+.parcel{position:relative;background:var(--kraft);border:3px solid var(--ink);border-radius:20px;padding:22px 22px 20px;box-shadow:8px 8px 0 var(--ink);
+  background-image:repeating-linear-gradient(90deg,#00000008 0 2px,transparent 2px 9px)}
+.parcel .tape{position:absolute;left:50%;top:-3px;bottom:-3px;width:70px;transform:translateX(-50%);background:#fff7;border-left:2px solid #1a234022;border-right:2px solid #1a234022}
+.parcel .label{position:relative;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:16px 22px 18px}
+.label-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px;font-family:'DM Mono';font-size:13px;letter-spacing:2px}
+.barcode{width:130px;height:22px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 14px)}
+.prompt{font-family:'DM Mono';text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-size:15px;margin-bottom:6px}
+.sentence{font-size:clamp(24px,2.7vw,40px);font-weight:800;line-height:1.25}
+.stamp{position:absolute;right:40px;bottom:30px;font-family:'Bagel Fat One';font-size:clamp(22px,2.4vw,34px);color:var(--ok);border:5px solid var(--ok);border-radius:10px;padding:2px 16px;transform:rotate(-9deg);opacity:.9;animation:stampin .45s cubic-bezier(.2,1.6,.4,1) both;background:#ffffffcc}
+@keyframes stampin{from{transform:rotate(-9deg) scale(3.2);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.9}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:clamp(17px,1.6vw,23px);font-weight:700;min-height:64px;box-shadow:4px 4px 0 var(--ink);animation:enter .45s both;transition:opacity .4s,transform .4s,box-shadow .3s}
+.opt:nth-child(2){animation-delay:.07s}.opt:nth-child(3){animation-delay:.14s}.opt:nth-child(4){animation-delay:.21s}
+.opt .k{flex:none;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:'DM Mono';background:#fff;z-index:1}
+.opt .t{z-index:1;flex:1}
+.opt .n{z-index:1;font-family:'DM Mono';font-size:16px;opacity:0;transition:opacity .3s}
+.opt .fill{position:absolute;inset:0;width:0;background:#1a234012;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.opt.done .n{opacity:1}
+.opt.right{background:#dbe9ff;border-color:var(--io);box-shadow:4px 4px 0 var(--io);transform:scale(1.02)}
+.opt.right .k{background:var(--io);color:#fff;border-color:var(--io)}
+.opt.right .fill{background:#1f6feb30}
+.opt.wrong{opacity:.5;box-shadow:none;background:repeating-linear-gradient(135deg,#fffaf0 0 10px,#1a234010 10px 20px)}
+.tray{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:center}
+.tile{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:10px 18px;font-size:clamp(18px,1.8vw,26px);font-weight:800;box-shadow:4px 4px 0 var(--ink);animation:popin .5s cubic-bezier(.2,1.6,.4,1) both}
+.tile:nth-child(odd){transform:rotate(-2deg)}.tile:nth-child(even){transform:rotate(2deg)}
+.tile.glue{font-family:'DM Mono';border-style:dashed;background:#fff}
+.build-hint{text-align:center;color:var(--muted);margin-top:10px;font-family:'DM Mono';font-size:14px}
+.explain{display:flex;visibility:hidden;margin-top:14px;background:#fff;border:3px solid var(--io);border-radius:14px;padding:14px 18px;font-size:clamp(17px,1.5vw,22px);line-height:1.45;gap:16px;align-items:center}
+.explain.on{visibility:visible;animation:enter .45s both}
+.explain .pct{font-family:'Bagel Fat One';font-size:34px;color:var(--io);white-space:nowrap;text-align:center;line-height:1}
+.explain .pct small{display:block;font-family:'DM Mono';font-size:11px;color:var(--muted);letter-spacing:1px}
+
+/* leaderboard */
+.lb{grid-column:2;grid-row:1 / span 3;background:var(--ink);color:var(--paper);border-radius:24px;padding:18px 16px;display:flex;flex-direction:column;min-height:0}
+.lb-h{margin-bottom:12px;padding:0 4px}
+.lb-h h3{font-family:'Bagel Fat One';font-weight:400;font-size:24px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.live{width:10px;height:10px;border-radius:50%;background:var(--do);box-shadow:0 0 0 0 #f2a10099;animation:live 1.4s infinite}
+@keyframes live{to{box-shadow:0 0 0 12px #f2a10000}}
+.lb-h span{display:block;font-family:'DM Mono';font-size:12px;opacity:.7;margin-top:2px;white-space:nowrap}
+#board{position:relative;flex:1;min-height:0;overflow:hidden}
+.row{position:absolute;left:0;right:0;height:50px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:12px;background:#ffffff0d;transition:top .8s cubic-bezier(.3,1.5,.5,1),opacity .4s,background .3s}
+.row.ping{animation:ping .5s}
+@keyframes ping{30%{background:#f2a10055;transform:scale(1.03)}}
+.row.top1{background:#f2a10026}
+.row .pos{width:24px;text-align:center;font-family:'DM Mono';opacity:.7}
+.row .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}
+.row .nm{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font-size:15px;min-width:22px;text-align:center}
+.row .sc{font-family:'DM Mono';font-weight:500;font-size:17px;min-width:52px;text-align:right}
+.row .delta{position:absolute;right:8px;top:-4px;font-family:'DM Mono';font-size:13px;color:var(--do);opacity:0;pointer-events:none}
+.row .delta.go2{animation:float 1.6s ease-out}
+@keyframes float{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+.lb-empty{opacity:.6;text-align:center;margin-top:40px;line-height:1.6}
+.lb-f{border-top:1px solid #ffffff22;padding-top:10px;margin-top:8px;font-size:13px;opacity:.75;line-height:1.6}
+
+/* end */
+.endw{text-align:center;padding:10px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-top:20px}
+.pod{width:190px}
+.pod .v{font-size:54px;animation:hop 1s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-10px)}}
+.pod .nm{font-weight:800;font-size:22px}
+.pod .sc{font-family:'DM Mono';color:var(--muted);margin-bottom:8px}
+.pod .blk{border:3px solid var(--ink);border-bottom:none;border-radius:16px 16px 0 0;background:var(--kraft);font-family:'Bagel Fat One';font-size:56px;display:grid;place-items:center;box-shadow:6px 0 0 var(--ink);transform-origin:bottom;animation:rise .9s cubic-bezier(.2,1.3,.4,1) both;
+  background-image:repeating-linear-gradient(90deg,#00000008 0 2px,transparent 2px 9px)}
+.pod.p1 .blk{height:210px;animation-delay:.9s;background-color:var(--do)}
+.pod.p2 .blk{height:150px;animation-delay:.5s}
+.pod.p3 .blk{height:105px;animation-delay:.2s}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* ===================== PLAYER (phone) ===================== */
+#player{display:none;height:100dvh;flex-direction:column;padding:14px;gap:12px;max-width:560px;margin:0 auto}
+#player.on{display:flex}
+body.phone{overflow:auto}
+.p-h{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.p-h .me{display:flex;gap:8px;align-items:center}
+.p-h .pts{font-family:'DM Mono';background:var(--ink);color:var(--paper);padding:5px 12px;border-radius:999px}
+#pv{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.pcard{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:18px;box-shadow:5px 5px 0 var(--ink)}
+.pcenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.pbig{font-size:84px;line-height:1;animation:hop 1s ease-in-out infinite alternate}
+.ptitle{font-family:'Bagel Fat One';font-size:34px;line-height:1.05}
+.pinput{width:100%;font:inherit;font-size:22px;font-weight:700;padding:14px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;outline:none;text-align:center}
+.pinput.code{font-family:'DM Mono';letter-spacing:8px;text-transform:uppercase}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%}
+.avs button{font-size:28px;aspect-ratio:1;border-radius:14px;border:3px solid transparent;background:#fff}
+.avs button.sel{border-color:var(--ink);background:var(--do);transform:scale(1.08)}
+.pgo{width:100%;font-family:'Bagel Fat One';font-size:24px;padding:14px;border-radius:14px;background:var(--do);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.pgo:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pgo:disabled{opacity:.4}
+.pbar{height:10px;border-radius:6px;background:#1a23401a;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.pq .prompt{font-size:13px}
+.pq .sentence{font-size:22px}
+.popts{display:grid;gap:10px;flex:1;align-content:start}
+.popt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:14px;font-size:19px;font-weight:700;box-shadow:4px 4px 0 var(--ink);animation:enter .4s both}
+.popt:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);background:var(--do)}
+.popt .k{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:'DM Mono';background:#fff}
+.line{min-height:64px;border:3px dashed var(--ink);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff}
+.line:empty:before{content:"Tap the pieces in order…";color:var(--muted);padding-left:8px}
+.ptiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ptile{background:var(--card);border:3px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:19px;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+.ptile.glue{font-family:'DM Mono';border-style:dashed;background:#fff}
+.ptile.used{opacity:.2;pointer-events:none}
+.line .ptile{box-shadow:none;background:var(--kraft-l)}
+.line .ptile.new{animation:popin .3s both}
+.pstamp{font-family:'Bagel Fat One';font-size:38px;border:6px solid;border-radius:14px;padding:4px 20px;transform:rotate(-7deg);animation:stampin2 .5s cubic-bezier(.2,1.6,.4,1) both}
+.pstamp.ok{color:var(--io)} .pstamp.ko{color:var(--ink);background:repeating-linear-gradient(135deg,transparent 0 10px,#1a234010 10px 20px)}
+@keyframes stampin2{from{transform:rotate(-7deg) scale(3);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
+.pgain{font-family:'DM Mono';font-size:26px;font-weight:500}
+.prank{font-size:18px;color:var(--muted)}
+.pans{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:17px;line-height:1.4;width:100%}
+.fly{animation:fly 1.2s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes fly{0%{transform:translateX(-60px) rotate(-10deg);opacity:0}30%{opacity:1}100%{transform:translateX(70px) rotate(10deg);opacity:0}}
+
+@media (max-width:900px){ #host{grid-template-columns:1fr} .lb{grid-column:1;grid-row:auto;max-height:260px} .lobby{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<!-- HOST (projector) -->
+<div id="host">
+  <div class="hdr">
+    <div class="logo fat"><span class="box">📦</span>Two-Object <em>Express</em></div>
+    <div class="legend"><span><span class="do">package</span> = direct object</span><span><span class="io">person</span> = indirect object</span></div>
+    <div class="joinchip">Join with code <b id="codeChip">····</b></div>
+  </div>
+  <div id="stagebox"><div id="stage"></div></div>
+  <div class="ftr">
+    <div class="hint" id="hint"></div>
+    <div class="right">
+      <button class="sq" id="soundBtn" title="Sound">🔊</button>
+      <button class="sq" id="fsBtn" title="Fullscreen">⛶</button>
+      <button class="go" id="act">Start →</button>
+    </div>
+  </div>
+  <aside class="lb">
+    <div class="lb-h"><h3><i class="live"></i>Live ranking</h3><span id="lbInfo"></span></div>
+    <div id="board"></div>
+    <div class="lb-f">⚡ Faster delivery = more points<br>🔥 3 in a row = ×1.5</div>
+  </aside>
+</div>
+
+<!-- PLAYER (phone) -->
+<div id="player">
+  <div class="p-h"><div class="me" id="pMe"><span class="fat" style="font-size:20px">📦 Two-Object Express</span></div><div class="pts" id="pPts" style="display:none">0</div></div>
+  <div id="pv"></div>
+</div>
+
+<script>
+/* Preguntas por nivel (hay 6 niveles) */
+const QUESTIONS_PER_ROUTE = 3;
+
+/* ============ CONTENT ============ */
+const IO = t => `<span class="io">${t}</span>`;
+const DO = t => `<span class="do">${t}</span>`;
+const P  = t => `<span class="prep">${t}</span>`;
+const STRIP = `<div class="strip"><div class="end">🧑‍💼<small>SENDER</small></div><div class="track"></div><div class="pkg">📦<small>DO</small></div><div class="end">🙋<small>IO</small></div></div>`;
+
+const LEVELS = [
+{ name:"The sorting office", time:22, pts:100,
+  lesson:`${STRIP}<p>Some verbs deliver <b>two objects</b>: the ${DO("package")} (direct object: <i>what?</i>) and the ${IO("person who receives it")} (indirect object: <i>to whom?</i>).</p>
+  <div class="examples">
+    <div class="ex"><small>Route A · verb + person + package</small>She gave ${IO("her brother")} ${DO("a present")}.</div>
+    <div class="ex"><small>Route B · verb + package + to/for + person</small>She gave ${DO("a present")} ${P("to")} ${IO("her brother")}.</div>
+  </div>`,
+  qs:[
+    {p:"Who receives the package? (indirect object)", q:"“My grandma gave me a scarf.”", o:["me","a scarf","My grandma","gave"], e:`To whom? → ${IO("me")}. What? → ${DO("a scarf")}.`},
+    {p:"What is the package? (direct object)", q:"“The waiter brought us the bill.”", o:["the bill","us","The waiter","brought"], e:`What? → ${DO("the bill")}. To whom? → ${IO("us")}.`},
+    {p:"Who receives the package? (indirect object)", q:"“Sara sent her cousin a long email.”", o:["her cousin","a long email","Sara","sent"], e:`${IO("her cousin")} receives ${DO("a long email")}.`},
+    {p:"What is the package? (direct object)", q:"“Can you pass me the salt?”", o:["the salt","me","you","pass"], e:`What? → ${DO("the salt")}. To whom? → ${IO("me")}.`},
+    {p:"Who receives the package? (indirect object)", q:"“Our teacher showed the class a documentary.”", o:["the class","a documentary","Our teacher","showed"], e:`${IO("the class")} receives ${DO("a documentary")}.`},
+    {p:"What is the package? (direct object)", q:"“He lent his brother fifty euros.”", o:["fifty euros","his brother","He","lent"], e:`What did he lend? → ${DO("fifty euros")}.`},
+  ]},
+{ name:"Label it: TO or FOR?", time:18, pts:150,
+  lesson:`${STRIP}<p>If the person goes <b>after</b> the package, the label needs a preposition.</p>
+  <p>${P("TO")} = the package <b>travels</b> to someone: <i>give, send, lend, sell, show, offer, tell, pass</i>.<br>${P("FOR")} = you do it <b>as a favour</b> for someone: <i>buy, make, cook, get, find, book, build</i>.</p>
+  <div class="examples">
+    <div class="ex">He sent ${DO("a message")} ${P("to")} ${IO("Laura")}.</div>
+    <div class="ex">He cooked ${DO("dinner")} ${P("for")} ${IO("Laura")}.</div>
+  </div>`,
+  qs:[
+    {p:"Complete the label", q:"She sold her old bike ___ a neighbour.", o:["to","for","at","(nothing)"], e:`<i>sell</i>: the bike travels to the neighbour → ${P("to")}.`},
+    {p:"Complete the label", q:"I'll cook dinner ___ you tonight.", o:["for","to","at","(nothing)"], e:`<i>cook</i>: a favour → ${P("for")}.`},
+    {p:"Complete the label", q:"Can you lend your notes ___ me?", o:["to","for","at","(nothing)"], e:`<i>lend</i> → ${P("to")}.`},
+    {p:"Complete the label", q:"He bought some flowers ___ his mum.", o:["for","to","at","(nothing)"], e:`<i>buy</i> → ${P("for")}.`},
+    {p:"Complete the label", q:"They offered the job ___ Laura.", o:["to","for","at","(nothing)"], e:`<i>offer</i> → ${P("to")}.`},
+    {p:"Complete the label", q:"Could you book a table ___ us?", o:["for","to","at","(nothing)"], e:`<i>book</i> → ${P("for")}.`},
+    {p:"Complete the label", q:"Please show your ticket ___ the driver.", o:["to","for","at","(nothing)"], e:`<i>show</i> → ${P("to")}.`},
+  ]},
+{ name:"Reroute the parcel", time:30, pts:200,
+  lesson:`${STRIP}<p>Same delivery, two routes. You can <b>flip</b> the sentence — just add or remove ${P("to")} / ${P("for")}.</p>
+  <div class="examples">
+    <div class="ex">I told ${IO("the police")} ${DO("the truth")}. ⇄ I told ${DO("the truth")} ${P("to")} ${IO("the police")}.</div>
+    <div class="ex"><span class="x">I told to the police the truth.</span> ✗ never preposition + person before the package</div>
+  </div>
+  <p>📱 On your phone: <b>tap the pieces in order</b> to build the sentence. Careful, there are extra pieces!</p>`,
+  qs:[
+    {k:"build", p:"Reroute it: package first, then the person", q:"She sent her grandma a postcard.", tiles:["She","sent","a postcard","her grandma","to","for"], ok:["She sent a postcard to her grandma"], e:`She sent ${DO("a postcard")} ${P("to")} ${IO("her grandma")}.`},
+    {k:"build", p:"Reroute it: package first, then the person", q:"He found me a seat.", tiles:["He","found","a seat","me","to","for"], ok:["He found a seat for me"], e:`He found ${DO("a seat")} ${P("for")} ${IO("me")}.`},
+    {k:"build", p:"Reroute it: package first, then the person", q:"Mum bought my brother new trainers.", tiles:["Mum","bought","new trainers","my brother","to","for"], ok:["Mum bought new trainers for my brother"], e:`Mum bought ${DO("new trainers")} ${P("for")} ${IO("my brother")}.`},
+    {k:"build", p:"Reroute it: package first, then the person", q:"The company offered Marc a contract.", tiles:["The company","offered","a contract","Marc","to","for"], ok:["The company offered a contract to Marc"], e:`The company offered ${DO("a contract")} ${P("to")} ${IO("Marc")}.`},
+    {k:"build", p:"Reroute it: NO preposition this time", q:"Dad made a sandwich for me.", tiles:["Dad","made","a sandwich","me","to","for"], ok:["Dad made me a sandwich"], e:`Dad made ${IO("me")} ${DO("a sandwich")}. Person first → no preposition.`},
+    {k:"build", p:"Reroute it: NO preposition this time", q:"I'll lend my bike to Paula.", tiles:["I'll","lend","my bike","Paula","to","for"], ok:["I'll lend Paula my bike"], e:`I'll lend ${IO("Paula")} ${DO("my bike")}.`},
+  ]},
+{ name:"Fragile: pronouns", time:28, pts:250,
+  lesson:`${STRIP}<p>⚠️ Fragile! When the ${DO("package")} is a <b>pronoun</b> (<i>it, them</i>), it must go right after the verb, and the person needs ${P("to")} / ${P("for")}.</p>
+  <div class="examples">
+    <div class="ex">Give ${DO("it")} ${P("to")} ${IO("me")}. ✓ &nbsp; <span class="x">Give me it.</span> ✗</div>
+    <div class="ex">I sent ${DO("them")} ${P("to")} ${IO("her")}. ✓ &nbsp; <span class="x">I sent her them.</span> ✗</div>
+    <div class="ex"><small>If only the person is a pronoun, both routes work</small>Give ${IO("me")} ${DO("the book")}. ✓</div>
+  </div>`,
+  qs:[
+    {k:"build", p:"Replace “the keys” with a pronoun", q:"I sent Ana the keys.", tiles:["I","sent","them","it","Ana","to","for"], ok:["I sent them to Ana"], e:`I sent ${DO("them")} ${P("to")} ${IO("Ana")}.`},
+    {k:"build", p:"Replace “the book” with a pronoun", q:"Give me the book.", tiles:["Give","it","them","me","to","for"], ok:["Give it to me"], e:`Give ${DO("it")} ${P("to")} ${IO("me")}.`},
+    {k:"build", p:"Replace “that cake” with a pronoun", q:"I made you that cake.", tiles:["I","made","it","them","you","to","for"], ok:["I made it for you"], e:`<i>make</i> → ${P("for")}: I made ${DO("it")} ${P("for")} ${IO("you")}.`},
+    {p:"Choose the best answer", q:"“Where's your phone?” — “I lent ___.”", o:["it to Pablo","Pablo it","to Pablo it","it Pablo"], e:`lend ${DO("it")} ${P("to")} ${IO("Pablo")}.`},
+    {p:"Choose the best answer", q:"“Those photos are amazing!” — “Show ___!”", o:["them to your parents","your parents them","to your parents them","them your parents"], e:`show ${DO("them")} ${P("to")} ${IO("your parents")}.`},
+  ]},
+{ name:"Banned parcels", time:18, pts:300,
+  lesson:`${STRIP}<p>🚫 Some verbs <b>refuse</b> Route A (verb + person + package). They always need ${P("to")}:</p>
+  <p><b>explain · describe · suggest · say · mention · announce</b></p>
+  <div class="examples">
+    <div class="ex"><span class="x">Can you explain me the exercise?</span> ✗ the classic mistake!</div>
+    <div class="ex">Can you explain ${DO("the exercise")} ${P("to")} ${IO("me")}? ✓</div>
+    <div class="ex"><small>tell vs say</small>He told ${IO("me")} ${DO("a secret")}. ✓ &nbsp; <span class="x">He said me a secret.</span> ✗</div>
+  </div>`,
+  qs:[
+    {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["Can you explain the exercise to me?","Can you explain me the exercise?","Can you explain to me it?","Can you explain the exercise me?"], e:`<i>explain</i> → ${DO("something")} ${P("to")} ${IO("someone")}. Always.`},
+    {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["She described the thief to the police.","She described the police the thief.","She described to the police him.","She described the thief the police."], e:`<i>describe</i> never takes two objects without ${P("to")}.`},
+    {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["He suggested a great film to us.","He suggested us a great film.","He suggested to us it.","He suggested us to a great film."], e:`<i>suggest</i> → ${DO("something")} ${P("to")} ${IO("someone")}.`},
+    {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["He told me the truth.","He said me the truth.","He told to me the truth.","He said the truth me."], e:`<i>tell</i> delivers two objects; <i>say</i> doesn't.`},
+    {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["They announced the results to the students.","They announced the students the results.","They announced to the students them.","They announced the results the students."], e:`<i>announce</i> → always ${P("to")}.`},
+  ]},
+{ name:"BOSS · Customs (passive)", time:30, pts:400,
+  lesson:`${STRIP}<p>Final boss! Two objects = <b>two possible passives</b>. The most natural one starts with the ${IO("person")}.</p>
+  <div class="examples">
+    <div class="ex"><small>Active</small>They gave ${IO("Tom")} ${DO("a prize")}.</div>
+    <div class="ex"><small>Passive 1 · most common</small>${IO("Tom")} was given ${DO("a prize")}.</div>
+    <div class="ex"><small>Passive 2</small>${DO("A prize")} was given ${P("to")} ${IO("Tom")}.</div>
+  </div>
+  <p>🚫 Banned verbs (<i>explain, describe, say…</i>) only allow passive 2: <span class="x">We were explained the rules</span>.</p>`,
+  qs:[
+    {k:"build", p:"Make it passive — start with the person", q:"They gave Tom a prize.", tiles:["Tom","was","were","given","gave","a prize","to"], ok:["Tom was given a prize"], e:`${IO("Tom")} was given ${DO("a prize")}.`},
+    {k:"build", p:"Make it passive — careful with this verb!", q:"They explained the rules to us.", tiles:["The rules","We","were","was","explained","to","us"], ok:["The rules were explained to us"], e:`Banned verb! Only: ${DO("The rules")} were explained ${P("to")} ${IO("us")}.`},
+    {k:"build", p:"Make it passive — start with the person", q:"Someone has sent me a strange package.", tiles:["I","Me","have","has","been","sent","a strange package"], ok:["I have been sent a strange package"], e:`${IO("I")} have been sent ${DO("a strange package")}.`},
+    {p:"Choose the correct passive", q:"They will offer the students a scholarship.", o:["The students will be offered a scholarship.","The students will offered a scholarship.","The students will be offer a scholarship.","The students are going offered a scholarship."], e:`Future passive: will be + <i>offered</i>.`},
+    {p:"Choose the correct passive", q:"They told me a lie.", o:["I was told a lie.","I was said a lie.","Me was told a lie.","A lie was told me to."], e:`${IO("I")} was told ${DO("a lie")}. (<i>say</i> can't do this.)`},
+    {p:"Choose the correct passive", q:"Someone is showing the visitors the new lab.", o:["The visitors are being shown the new lab.","The visitors are shown being the new lab.","The visitors are been shown the new lab.","The visitors is being shown the new lab."], e:`Present continuous passive: are being + <i>shown</i>.`},
+  ]}
+];
+
+/* ============ HELPERS ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const norm = s => s.toLowerCase().replace(/[.?!]/g,'').replace(/\s+/g,' ').trim();
+const VEHICLES = ["🚚","🚲","🛵","🚁","🛸","🚀","🛹","🚂","⛵","🐎","🛺","🚜"];
+const COLORS = ["#8ec5ff","#ffd166","#c9b3ff","#ffb4a2","#9be7e0","#f6f08a","#ffc9de","#b8d4a8","#ffd9a8","#bfc8ff"];
+const GLUE = new Set(["to","for","was","were","has","have","been"]);
+const params = new URLSearchParams(location.search);
+const IS_PLAYER = params.has("room") || params.has("play");
+const store = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
+
+/* ============ TRANSPORT ============
+   Conexión directa entre navegadores (WebRTC con PeerJS). Sin cuentas ni claves:
+   el proyector abre la sala y los móviles se conectan a ella con el código. */
+const HAS_PEER = typeof Peer !== "undefined";
+const PEER_OPTS = window.__PEER_OPTS || {};
+const roomId = code => "two-object-express-" + code;
+function connectHost(code, onmsg, onstatus){
+  if(!HAS_PEER){ const bc=new BroadcastChannel(roomId(code)); bc.onmessage=e=>onmsg(e.data); return {send:p=>bc.postMessage(p)}; }
+  const conns=new Set();
+  const peer=new Peer(roomId(code), PEER_OPTS);
+  peer.on("open",()=>onstatus(true));
+  peer.on("connection",c=>{ c.on("open",()=>conns.add(c)); c.on("data",onmsg); c.on("close",()=>conns.delete(c)); c.on("error",()=>conns.delete(c)); });
+  peer.on("disconnected",()=>{ onstatus(false); setTimeout(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(e){} },1500); });
+  peer.on("error",e=>{ if(e.type==="unavailable-id") location.reload(); else onstatus(false,e.type); });
+  return { send:p=>conns.forEach(c=>{ if(c.open){ try{c.send(p)}catch(e){} } }) };
+}
+function connectPlayer(code, onmsg, onstatus){
+  if(!HAS_PEER){ const bc=new BroadcastChannel(roomId(code)); bc.onmessage=e=>onmsg(e.data); setTimeout(()=>onstatus(true),0); return {send:p=>bc.postMessage(p)}; }
+  let peer=null, conn=null, timer=null;
+  const later=(fn,ms)=>{ clearTimeout(timer); timer=setTimeout(fn,ms); };
+  function boot(){
+    peer=new Peer(undefined, PEER_OPTS);
+    peer.on("open",dial);
+    peer.on("disconnected",()=>later(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(e){} },1500));
+    peer.on("error",e=>{ onstatus(false,e.type);
+      if(e.type==="peer-unavailable") later(dial,2000);
+      else later(()=>{ try{peer.destroy()}catch(x){} boot(); },2500); });
+  }
+  function dial(){
+    if(!peer||peer.destroyed||peer.disconnected) return;
+    if(conn){ try{conn.close()}catch(e){} }
+    const c=conn=peer.connect(roomId(code),{reliable:true});
+    c.on("open",()=>onstatus(true));
+    c.on("data",onmsg);
+    c.on("close",()=>{ if(conn===c){ conn=null; onstatus(false,"closed"); later(dial,1500); } });
+  }
+  boot();
+  return { send:p=>{ if(conn&&conn.open){ try{conn.send(p)}catch(e){} } } };
+}
+
+/* ============ SOUND + CONFETTI ============ */
+let ac, soundOn=true;
+function beep(freqs,dur=.12,type="sine",vol=.14,gap=.09){
+  if(!soundOn) return;
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur); });
+  }catch(e){}
+}
+const sfx={ join:()=>beep([520,780],.1,"triangle",.1,.07), in:()=>beep([900],.05,"square",.04), tick:()=>beep([1000],.05,"square",.05),
+  reveal:()=>beep([440,660,880,1320],.16,"triangle"), level:()=>beep([523,659,784,1046],.2,"triangle",.14,.12),
+  win:()=>beep([523,659,784,1046,784,1046,1318],.25,"triangle",.15,.13), ok:()=>beep([660,990],.15,"triangle"), ko:()=>beep([220,160],.22,"sawtooth",.07,.13) };
+const cv=$("confetti"), cx=cv.getContext("2d"); let parts=[], confRAF=null;
+function rs(){cv.width=innerWidth;cv.height=innerHeight} rs(); addEventListener("resize",rs);
+function burst(n){
+  const cols=["#1f6feb","#f2a100","#1a2340","#d6a771","#ffffff"];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth*(.15+Math.random()*.7),y:innerHeight*.4,vx:(Math.random()-.5)*18,vy:-Math.random()*17-4,s:7+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length],life:0});
+  if(!confRAF) confRAF=requestAnimationFrame(drawConf);
+}
+function drawConf(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.y<cv.height+40&&p.life<320);
+  parts.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/3,p.s,p.s/1.5);cx.restore();});
+  confRAF=parts.length?requestAnimationFrame(drawConf):null;
+}
+
+/* =====================================================================
+   HOST
+   ===================================================================== */
+function runHost(){
+  $("host").classList.add("on");
+  const code = Array.from({length:4},()=>"ABCDEFGHJKLMNPRSTUVWXYZ"[Math.random()*23|0]).join("");
+  const joinUrl = location.origin + location.pathname + "?room=" + code;
+  const H = { phase:"lobby", L:0, Q:0, plan:[], cur:null, qid:0 };
+  const players = new Map();
+  const stage=$("stage"), act=$("act");
+  let raf=null, lastTick=-1;
+  $("codeChip").textContent = code;
+
+  const net = connectHost(code, onMsg, ok=>{ if(!ok) $("hint").textContent="⚠️ Connection problem — check the internet connection"; });
+  setInterval(pushState, 2500);
+
+  /* ---- network ---- */
+  function onMsg(m){
+    if(!m||!m.t) return;
+    if(m.t==="join"){
+      let p=players.get(m.id);
+      if(!p){
+        p={id:m.id,name:String(m.name||"?").slice(0,14),av:VEHICLES.includes(m.av)?m.av:"🚚",color:COLORS[players.size%COLORS.length],score:0,streak:0,hits:0,last:null};
+        players.set(p.id,p); sfx.join(); updateCrew(); renderBoard(); pingRow(p.id);
+        net.send({t:"welcome",to:p.id}); pushState();
+      } else if(m.hello) { net.send({t:"welcome",to:p.id}); pushState(); }
+    }
+    if(m.t==="ans" && H.phase==="q" && H.cur && m.qid===H.cur.qid && players.has(m.id)){
+      if(!H.cur.answers.has(m.id)){
+        const ratio=Math.max(0,(H.cur.deadline-performance.now())/(H.cur.time*1000));
+        H.cur.answers.set(m.id,{v:m.v,ratio,ok:check(m.v)});
+        sfx.in(); pingRow(m.id); renderBoard(); updateSent();
+        if(H.cur.answers.size>=players.size) setTimeout(()=>{ if(H.phase==="q") reveal(); },700);
+      }
+      net.send({t:"ack",to:m.id,qid:m.qid});
+    }
+  }
+  function check(v){
+    const c=H.cur;
+    if(c.kind==="build"){ if(!Array.isArray(v)) return false; const s=norm(v.map(i=>c.tiles[i]||"").join(" ")); return c.q.ok.some(a=>norm(a)===s); }
+    return v===c.correct;
+  }
+  function ranks(){ return [...players.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)); }
+  function snapshot(){
+    const s={t:"state",phase:H.phase,n:players.size};
+    if(H.phase==="intro"){ s.lvl=H.L+1; s.name=LEVELS[H.L].name; }
+    if(H.phase==="q"){ const c=H.cur; Object.assign(s,{qid:c.qid,lvl:H.L+1,i:H.Q+1,of:H.plan[H.L].length,prompt:c.q.p,text:c.q.q,kind:c.kind,opts:c.opts,tiles:c.tiles,time:c.time,endsIn:Math.max(0,Math.round(c.deadline-performance.now())),pts:c.pts}); }
+    if(H.phase==="reveal"||H.phase==="end"){
+      const r=ranks(), res={};
+      r.forEach((p,i)=>res[p.id]=[p.last?p.last.ok:0,p.last?p.last.gained:0,p.score,i+1,p.streak]);
+      s.res=res; if(H.cur){ s.qid=H.cur.qid; s.answer=H.cur.answerText; }
+    }
+    return s;
+  }
+  function pushState(){ net.send(snapshot()); }
+
+  /* ---- flow ---- */
+  act.onclick = () => ({lobby:startGame,intro:startQuestion,q:reveal,reveal:advance,end:resetGame})[H.phase]();
+  function setPhase(p){ H.phase=p; render(); pushState(); }
+  function startGame(){
+    if(players.size<1){ act.classList.remove("nudge"); void act.offsetWidth; act.classList.add("nudge"); $("hint").textContent="Wait! No couriers have joined yet."; return; }
+    players.forEach(p=>Object.assign(p,{score:0,streak:0,hits:0,last:null}));
+    H.plan=LEVELS.map(l=>shuffle(l.qs).slice(0,Math.min(QUESTIONS_PER_ROUTE,l.qs.length)));
+    H.L=0;H.Q=0;H.cur=null; sfx.level(); setPhase("intro");
+  }
+  function startQuestion(){
+    const l=LEVELS[H.L], q=H.plan[H.L][H.Q];
+    const c={qid:++H.qid,q,kind:q.k||"mc",time:l.time,pts:l.pts,answers:new Map(),deadline:performance.now()+l.time*1000};
+    if(c.kind==="build"){ c.tiles=shuffle(q.tiles); c.answerText=q.ok[0]+"."; }
+    else { const o=shuffle(q.o.map((t,i)=>({t,r:i===0}))); c.opts=o.map(x=>x.t); c.correct=o.findIndex(x=>x.r); c.answerText=q.o[0]; }
+    H.cur=c; setPhase("q"); lastTick=-1; cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
+  }
+  function tick(){
+    if(H.phase!=="q") return;
+    const c=H.cur, left=Math.max(0,(c.deadline-performance.now())/1000), ratio=left/c.time;
+    const tr=$("truck"), rt=$("roadtimer");
+    if(tr){ tr.style.left=`calc(54px + (100% - 170px) * ${ratio})`; $("secs").textContent=Math.ceil(left)+"s"; rt.classList.toggle("low",left<=5); }
+    const s=Math.ceil(left); if(left<=5&&s!==lastTick&&s>0){lastTick=s;sfx.tick();}
+    if(left<=0) return reveal();
+    raf=requestAnimationFrame(tick);
+  }
+  function reveal(){
+    if(H.phase!=="q") return;
+    cancelAnimationFrame(raf);
+    const c=H.cur; let right=0;
+    players.forEach(p=>{
+      const a=c.answers.get(p.id);
+      if(a&&a.ok){ p.streak++; p.hits++; right++; let g=c.pts+Math.round(c.pts*.5*a.ratio); if(p.streak>=3) g=Math.round(g*1.5); p.score+=g; p.last={ok:1,gained:g}; }
+      else { p.streak=0; p.last={ok:a?0:2,gained:0}; }
+    });
+    c.right=right; H.phase="reveal"; sfx.reveal(); if(right) burst(30+right*4);
+    revealRender(); updateAct(); renderBoard(true); pushState();
+  }
+  function advance(){
+    H.Q++;
+    if(H.Q>=H.plan[H.L].length){ H.Q=0; H.L++; if(H.L>=LEVELS.length){ H.cur=null; setPhase("end"); sfx.win(); setTimeout(()=>burst(260),900); setTimeout(()=>burst(200),1700); return; } sfx.level(); setPhase("intro"); }
+    else startQuestion();
+  }
+  function resetGame(){ players.forEach(p=>Object.assign(p,{score:0,streak:0,hits:0,last:null})); H.cur=null; setPhase("lobby"); }
+
+  /* ---- render ---- */
+  function updateAct(){
+    const t={lobby:"Start deliveries →",intro:"Open the route →",q:"Reveal now",reveal:"Next →",end:"New game"}[H.phase];
+    act.textContent=t; act.className="go"+(H.phase==="q"?" blue":"");
+    $("hint").textContent={lobby:"Scan the QR with your phone to join",intro:"Read it together, then open the route",q:"Answer on your phone!",reveal:"Space = next",end:"Thanks for playing!"}[H.phase];
+    $("lbInfo").textContent = players.size+" courier"+(players.size===1?"":"s") + (H.phase!=="lobby"&&H.phase!=="end"?` · route ${H.L+1}/${LEVELS.length}`:"");
+  }
+  function render(){
+    updateAct();
+    if(H.phase==="lobby") renderLobby();
+    if(H.phase==="intro") renderIntro();
+    if(H.phase==="q") renderQuestion();
+    if(H.phase==="end") renderEnd();
+    $("stagebox").scrollTop=0; renderBoard(); fit();
+  }
+  function fit(){
+    const box=$("stagebox"); let z=1; stage.style.zoom=1;
+    while(box.scrollHeight>box.clientHeight+1 && z>.5){ z-=.03; stage.style.zoom=z; }
+  }
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  function qrSvg(text){
+    try{ const qr=qrcode(0,"M"); qr.addData(text); qr.make(); const n=qr.getModuleCount(); let d="";
+      for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) d+=`M${c+2} ${r+2}h1v1h-1z`;
+      return `<svg viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1a2340"/></svg>`;
+    }catch(e){ return "📱"; }
+  }
+  function renderLobby(){
+    stage.innerHTML=`<div class="lobby enter">
+      <div>
+        <div class="kicker">English · Sentences with two objects</div>
+        <h1 class="mega fat">Two-Object<br><span>Express</span></h1>
+        <p class="sub">Every sentence is a delivery: a ${DO("package")} and ${IO("someone who receives it")}. Deliver fast, deliver right, climb the ranking.</p>
+        <div class="crew-h"><span id="crewN">0</span> couriers ready</div>
+        <div class="crew" id="crew"></div>
+      </div>
+      <div class="ticket">
+        <div class="qr">${qrSvg(joinUrl)}</div>
+        <div class="url">${esc(location.host+location.pathname)}</div>
+        <div class="code">${code}</div>
+        ${HAS_PEER?"":`<div class="demo"><b>Offline demo.</b> The connection library did not load, so only tabs of this browser can join.</div>`}
+      </div>
+    </div>
+    <div class="road enter"><span class="van" style="animation-duration:7s"><i>🚚</i></span><span class="van" style="animation-duration:11s;animation-delay:-4s"><i>🛵</i></span><span class="van" style="animation-duration:9s;animation-delay:-6s"><i>🚲</i></span></div>`;
+    updateCrew(true);
+  }
+  function updateCrew(all){
+    const el=$("crew"); if(!el) return;
+    const have=new Set([...el.children].map(c=>c.dataset.id));
+    players.forEach(p=>{ if(have.has(p.id)) return; const d=document.createElement("div"); d.className="cchip"; d.dataset.id=p.id; d.innerHTML=`<i style="background:${p.color}">${p.av}</i>${esc(p.name)}`; el.appendChild(d); });
+    $("crewN").textContent=players.size; updateAct(); fit();
+  }
+  function renderIntro(){
+    const l=LEVELS[H.L];
+    stage.innerHTML=`<div class="intro enter">
+      <div class="kicker">Route ${H.L+1} of ${LEVELS.length}</div>
+      <h1 class="fat">${l.name}</h1>
+      <div class="meta">${H.plan[H.L].length} deliveries · ${l.pts} pts each · ${l.time}s</div>
+      <div class="lesson">${l.lesson}</div>
+      <div class="dots">${LEVELS.map((_,i)=>`<span class="${i<H.L?"done":i===H.L?"cur":""}"></span>`).join("")}</div>
+    </div>`;
+  }
+  function renderQuestion(){
+    const c=H.cur, q=c.q;
+    const body = c.kind==="build"
+      ? `<div class="tray" id="tray">${c.tiles.map(t=>`<div class="tile${GLUE.has(t)?" glue":""}">${esc(t)}</div>`).join("")}</div><div class="build-hint">📱 Build the sentence on your phone — not every piece is needed</div>`
+      : `<div class="opts" id="opts">${c.opts.map((t,i)=>`<div class="opt"><div class="fill"></div><span class="k">${"ABCD"[i]}</span><span class="t">${esc(t)}</span><span class="n"></span></div>`).join("")}</div>`;
+    stage.innerHTML=`<div class="qwrap">
+      <div class="q-top"><span class="kicker">Route ${H.L+1} · delivery ${H.Q+1}/${H.plan[H.L].length} · ${c.pts} pts</span><span class="sent" id="sent"></span></div>
+      <div class="roadtimer" id="roadtimer"><span class="house">🏠</span><span class="truck" id="truck"><i>🚚</i></span><b id="secs"></b></div>
+      <div class="parcel enter" id="parcel"><div class="tape"></div><div class="label">
+        <div class="label-head"><span>PRIORITY · №${String(c.qid).padStart(4,"0")}</span><span class="barcode"></span></div>
+        <div class="prompt">${q.p}</div><div class="sentence">${q.q}</div></div></div>
+      ${body}
+      <div class="explain" id="explain"><div class="pct"><span id="pct">0%</span><small>DELIVERED</small></div><div>${q.e}</div></div>
+    </div>`;
+    updateSent();
+  }
+  function updateSent(){ const el=$("sent"); if(!el||!H.cur) return; el.textContent=`📦 ${H.cur.answers.size}/${players.size} sent`; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  function revealRender(){
+    const c=H.cur, total=Math.max(1,c.answers.size);
+    if(c.kind==="mc"){
+      const counts=c.opts.map(()=>0); c.answers.forEach(a=>{ if(counts[a.v]!==undefined) counts[a.v]++; });
+      [...$("opts").children].forEach((el,i)=>{ el.classList.add("done", i===c.correct?"right":"wrong"); el.querySelector(".n").textContent=counts[i]; el.querySelector(".fill").style.width=(counts[i]/total*100)+"%"; });
+    } else {
+      const tr=$("tray"); tr.innerHTML=`<div class="opt right done" style="grid-column:1/-1;width:100%"><span class="k">✓</span><span class="t">${esc(c.answerText)}</span></div>`;
+      const h=stage.querySelector(".build-hint"); if(h) h.remove();
+    }
+    const st=document.createElement("div"); st.className="stamp"; st.textContent="DELIVERED ✓"; $("parcel").appendChild(st);
+    const pct=Math.round(c.right/Math.max(1,players.size)*100);
+    $("pct").textContent=pct+"%"; $("explain").classList.add("on");
+  }
+  function renderEnd(){
+    const r=ranks(), order=[1,0,2].filter(i=>r[i]);
+    stage.innerHTML=`<div class="endw enter"><div class="kicker">All routes completed</div><h1 class="mega fat" style="font-size:clamp(40px,5.4vw,84px)">Courier of <span>the year</span></h1>
+      <div class="podium">${order.map(i=>`<div class="pod p${i+1}"><div class="v">${r[i].av}</div><div class="nm">${esc(r[i].name)}</div><div class="sc">${r[i].score} pts</div><div class="blk">${i+1}</div></div>`).join("")}</div></div>`;
+  }
+
+  /* ---- leaderboard ---- */
+  const ROW=56;
+  function renderBoard(showDelta){
+    const board=$("board"), r=ranks(), cap=Math.max(3,Math.floor(board.clientHeight/ROW));
+    if(!r.length){ if(!board.querySelector(".lb-empty")) board.innerHTML=`<div class="lb-empty">Waiting for couriers…<br>📱 → 📦</div>`; return; }
+    const em=board.querySelector(".lb-empty"); if(em) em.remove();
+    r.forEach((p,i)=>{
+      let el=board.querySelector(`[data-id="${p.id}"]`);
+      if(!el){ el=document.createElement("div"); el.className="row"; el.dataset.id=p.id; el.style.top=(Math.min(i,cap)*ROW)+"px";
+        el.innerHTML=`<div class="pos"></div><div class="av"></div><div class="nm"></div><div class="st"></div><div class="sc">0</div><div class="delta"></div>`; board.appendChild(el); }
+      el.style.top=(Math.min(i,cap)*ROW)+"px"; el.style.opacity=i<cap?1:0;
+      el.classList.toggle("top1",i===0&&p.score>0);
+      el.querySelector(".pos").textContent=i+1;
+      const av=el.querySelector(".av"); av.textContent=p.av; av.style.background=p.color;
+      el.querySelector(".nm").textContent=p.name;
+      let st=""; if(H.phase==="q"&&H.cur&&H.cur.answers.has(p.id)) st="📦"; else if(H.phase==="reveal"&&p.last) st=p.last.ok===1?(p.streak>=3?"🔥":"✓"):"✗";
+      el.querySelector(".st").textContent=st;
+      animateNum(el.querySelector(".sc"),p.score);
+      if(showDelta&&p.last&&p.last.gained){ const d=el.querySelector(".delta"); d.textContent="+"+p.last.gained; d.classList.remove("go2"); void d.offsetWidth; d.classList.add("go2"); }
+    });
+    updateAct();
+  }
+  function pingRow(id){ const el=$("board").querySelector(`[data-id="${id}"]`); if(el){ el.classList.remove("ping"); void el.offsetWidth; el.classList.add("ping"); } }
+  function animateNum(el,to){
+    const from=+el.dataset.v||0; el.dataset.v=to; if(from===to){ el.textContent=to; return; }
+    const t0=performance.now(); const step=n=>{ const k=Math.min(1,(n-t0)/800); el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  }
+  addEventListener("resize",()=>{ renderBoard(); fit(); });
+
+  $("soundBtn").onclick=()=>{ soundOn=!soundOn; $("soundBtn").textContent=soundOn?"🔊":"🔇"; };
+  $("fsBtn").onclick=()=>{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); };
+  document.addEventListener("keydown",e=>{ if((e.key===" "||e.key==="Enter")&&H.phase!=="q"&&H.phase!=="lobby"&&H.phase!=="end"){ e.preventDefault(); act.click(); } });
+  render();
+}
+
+/* =====================================================================
+   PLAYER (phone)
+   ===================================================================== */
+function runPlayer(){
+  document.body.classList.add("phone"); $("player").classList.add("on");
+  const pv=$("pv");
+  let sid=null; try{ sid=sessionStorage.getItem("toe-id"); }catch(e){}
+  const me={ id:sid||Math.random().toString(36).slice(2,10), name:store.get("toe-name")||"", av:store.get("toe-av")||VEHICLES[Math.random()*VEHICLES.length|0] };
+  try{ sessionStorage.setItem("toe-id",me.id); }catch(e){}
+  let room=(params.get("room")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
+  let net=null, joined=false, S=null, key="", myAns=null, ansQid=0, acked=false, score=0, picked=[];
+
+  joinScreen();
+  function joinScreen(){
+    pv.innerHTML=`<div class="pcard pcenter enter" style="justify-content:flex-start">
+      <div class="ptitle">Join the crew</div>
+      ${room?"":`<input class="pinput code" id="pCode" maxlength="4" placeholder="CODE" autocomplete="off">`}
+      <input class="pinput" id="pName" maxlength="14" placeholder="Your name" value="${esc(me.name)}" autocomplete="off">
+      <div style="font-weight:700">Pick your vehicle</div>
+      <div class="avs" id="avs">${VEHICLES.map(v=>`<button class="${v===me.av?"sel":""}">${v}</button>`).join("")}</div>
+      <button class="pgo" id="pJoin">Start my shift →</button>
+    </div>`;
+    $("avs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ me.av=b.textContent; $("avs").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+    $("pJoin").onclick=()=>{
+      const n=$("pName").value.trim(); if(!n){ $("pName").focus(); return; }
+      if(!room){ room=$("pCode").value.toUpperCase().replace(/[^A-Z]/g,""); if(room.length!==4){ room=""; $("pCode").focus(); return; } }
+      me.name=n; store.set("toe-name",n); store.set("toe-av",me.av);
+      $("pMe").innerHTML=`<span style="font-size:24px">${me.av}</span>${esc(me.name)}`; $("pPts").style.display="";
+      pv.innerHTML=`<div class="pcenter"><div class="pbig">📡</div><div class="ptitle">Connecting…</div><div class="prank" id="pStat">Room ${room}</div></div>`;
+      net=connectPlayer(room,onMsg,(ok,why)=>{ if(ok) hello(); else { const el=$("pStat"); if(el) el.textContent = why==="peer-unavailable" ? `Room ${room} not found. Check the code on the big screen.` : `Room ${room} · reconnecting…`; } });
+      setInterval(hello,3000);
+    };
+  }
+  function hello(){ net&&net.send({t:"join",id:me.id,name:me.name,av:me.av,hello:!joined}); }
+  function onMsg(m){
+    if(!m) return;
+    if(m.t==="welcome"&&m.to===me.id){ joined=true; if(S) apply(S); }
+    if(m.t==="ack"&&m.to===me.id&&m.qid===ansQid){ acked=true; }
+    if(m.t==="state"){ S=m; if(joined) apply(m); }
+  }
+  setInterval(()=>{ if(net&&joined&&myAns!==null&&!acked&&S&&S.phase==="q"&&S.qid===ansQid) net.send({t:"ans",id:me.id,qid:ansQid,v:myAns}); },1500);
+
+  function apply(s){
+    const k = s.phase + (s.qid||"") + (s.phase==="intro"?s.lvl:"") + (s.phase==="q"&&ansQid===s.qid?"sent":"");
+    if(k===key) return; key=k;
+    if(s.res&&s.res[me.id]){ score=s.res[me.id][2]; $("pPts").textContent=score; }
+    if(s.phase==="lobby") center(me.av,"You're in!","Look at the big screen and wait for the start");
+    if(s.phase==="intro") center("👀",`Route ${s.lvl}`,esc(s.name)+"<br>Read the briefing on the big screen");
+    if(s.phase==="q"){ if(ansQid===s.qid) sentScreen(); else question(s); }
+    if(s.phase==="reveal") result(s);
+    if(s.phase==="end") final(s);
+  }
+  function center(big,title,sub){ pv.innerHTML=`<div class="pcenter enter"><div class="pbig">${big}</div><div class="ptitle">${title}</div><div class="prank">${sub}</div></div>`; }
+  function question(s){
+    picked=[]; myAns=null; acked=false;
+    const head=`<div class="pbar"><i id="pbar" style="width:${Math.min(100,s.endsIn/(s.time*10))}%"></i></div>
+      <div class="pcard pq"><div class="prompt">${s.prompt}</div><div class="sentence">${s.text}</div></div>`;
+    if(s.kind==="build"){
+      pv.innerHTML=head+`<div class="line" id="line"></div><div class="ptiles" id="ptiles">${s.tiles.map((t,i)=>`<button class="ptile${GLUE.has(t)?" glue":""}" data-i="${i}">${esc(t)}</button>`).join("")}</div>
+        <div style="flex:1"></div><button class="pgo" id="pSend" disabled>Send 📦</button>`;
+      const line=$("line"), draw=isNew=>{
+        line.innerHTML=picked.map((i,n)=>`<button class="ptile${GLUE.has(s.tiles[i])?" glue":""}${isNew&&n===picked.length-1?" new":""}" data-i="${i}">${esc(s.tiles[i])}</button>`).join("");
+        line.querySelectorAll("button").forEach(b=>b.onclick=()=>{ picked=picked.filter(x=>x!==+b.dataset.i); draw(); });
+        $("ptiles").querySelectorAll("button").forEach(b=>b.classList.toggle("used",picked.includes(+b.dataset.i)));
+        $("pSend").disabled=picked.length<3;
+      };
+      $("ptiles").querySelectorAll("button").forEach(b=>b.onclick=()=>{ picked.push(+b.dataset.i); draw(true); });
+      $("pSend").onclick=()=>send(s,picked.slice());
+    } else {
+      pv.innerHTML=head+`<div class="popts">${s.opts.map((t,i)=>`<button class="popt" data-i="${i}" style="animation-delay:${i*.06}s"><span class="k">${"ABCD"[i]}</span>${esc(t)}</button>`).join("")}</div>`;
+      pv.querySelectorAll(".popt").forEach(b=>b.onclick=()=>send(s,+b.dataset.i));
+    }
+    const bar=$("pbar"); requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.transition=`width ${s.endsIn}ms linear`; bar.style.width="0%"; }));
+  }
+  function send(s,v){ myAns=v; ansQid=s.qid; acked=false; net.send({t:"ans",id:me.id,qid:s.qid,v}); key=s.phase+s.qid+"sent"; sentScreen(); if(navigator.vibrate) navigator.vibrate(30); }
+  function sentScreen(){ pv.innerHTML=`<div class="pcenter"><div class="pbig fly" style="animation-name:fly">📦</div><div class="ptitle">Package sent!</div><div class="prank">Out for delivery… watch the big screen</div></div>`; }
+  function result(s){
+    const r=s.res&&s.res[me.id]; if(!r){ center("⏳","Just in time","You'll play the next delivery"); return; }
+    const [ok,gained,sc,rank,streak]=r;
+    if(ok===1){ sfx.ok(); burst(40); if(navigator.vibrate) navigator.vibrate([40,40,80]); }
+    pv.innerHTML=`<div class="pcenter enter">
+      <div class="pstamp ${ok===1?"ok":"ko"}">${ok===1?"DELIVERED ✓":ok===2?"TOO LATE ✗":"LOST ✗"}</div>
+      <div class="pgain">${ok===1?"+"+gained+" pts":"+0"}${streak>=3?" 🔥×1.5":""}</div>
+      <div class="prank">You are <b>#${rank}</b> of ${s.n} · ${sc} pts</div>
+      ${ok===1?"":`<div class="pans"><b>Correct:</b> ${esc(s.answer||"")}</div>`}
+    </div>`;
+  }
+  function final(s){
+    const r=s.res&&s.res[me.id]; const rank=r?r[3]:"-";
+    if(rank<=3) burst(160);
+    center(rank===1?"🏆":rank<=3?"🏅":me.av, rank===1?"Courier of the year!":`You finished #${rank}`, `${r?r[2]:0} points · ${s.n} couriers`);
+  }
+}
+
+IS_PLAYER ? runPlayer() : runHost();
+</script>
+</body>
+</html>
