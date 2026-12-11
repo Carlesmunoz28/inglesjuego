@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 :root{
@@ -390,44 +390,26 @@ const IS_PLAYER = params.has("room") || params.has("play");
 const store = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
 
 /* ============ TRANSPORT ============
-   Conexión directa entre navegadores (WebRTC con PeerJS). Sin cuentas ni claves:
-   el proyector abre la sala y los móviles se conectan a ella con el código. */
-const HAS_PEER = typeof Peer !== "undefined";
-const PEER_OPTS = window.__PEER_OPTS || {};
-const roomId = code => "two-object-express-" + code;
-function connectHost(code, onmsg, onstatus){
-  if(!HAS_PEER){ const bc=new BroadcastChannel(roomId(code)); bc.onmessage=e=>onmsg(e.data); return {send:p=>bc.postMessage(p)}; }
-  const conns=new Set();
-  const peer=new Peer(roomId(code), PEER_OPTS);
-  peer.on("open",()=>onstatus(true));
-  peer.on("connection",c=>{ c.on("open",()=>conns.add(c)); c.on("data",onmsg); c.on("close",()=>conns.delete(c)); c.on("error",()=>conns.delete(c)); });
-  peer.on("disconnected",()=>{ onstatus(false); setTimeout(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(e){} },1500); });
-  peer.on("error",e=>{ if(e.type==="unavailable-id") location.reload(); else onstatus(false,e.type); });
-  return { send:p=>conns.forEach(c=>{ if(c.open){ try{c.send(p)}catch(e){} } }) };
+   Los mensajes pasan por un servidor público de mensajería (MQTT sobre WebSocket).
+   No hace falta cuenta ni claves. Se usan dos servidores a la vez por si uno falla. */
+const BROKERS = window.__BROKERS || ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const HAS_NET = typeof mqtt !== "undefined";
+function link(code, role, onmsg, onstatus){
+  const base="two-object-express/"+code+"/";
+  const subT=base+(role==="host"?"p":"h"), pubT=base+(role==="host"?"h":"p");
+  if(!HAS_NET){ const bc=new BroadcastChannel(base); bc.onmessage=e=>onmsg(e.data); setTimeout(()=>onstatus(true),0); return {send:p=>bc.postMessage(p)}; }
+  const clients=BROKERS.map(url=>{
+    const c=mqtt.connect(url,{clientId:"toe_"+Math.random().toString(36).slice(2,12),clean:true,keepalive:30,reconnectPeriod:1500,connectTimeout:8000});
+    c.on("connect",()=>{ c.subscribe(subT,{qos:0}); c._up=true; onstatus(true); });
+    c.on("close",()=>{ c._up=false; if(!clients.some(x=>x._up)) onstatus(false); });
+    c.on("error",()=>{});
+    c.on("message",(t,payload)=>{ let m; try{ m=JSON.parse(payload.toString()); }catch(e){ return; } onmsg(m); });
+    return c;
+  });
+  return { send:p=>{ const str=JSON.stringify(p); clients.forEach(c=>{ if(c.connected){ try{ c.publish(pubT,str,{qos:0}); }catch(e){} } }); } };
 }
-function connectPlayer(code, onmsg, onstatus){
-  if(!HAS_PEER){ const bc=new BroadcastChannel(roomId(code)); bc.onmessage=e=>onmsg(e.data); setTimeout(()=>onstatus(true),0); return {send:p=>bc.postMessage(p)}; }
-  let peer=null, conn=null, timer=null;
-  const later=(fn,ms)=>{ clearTimeout(timer); timer=setTimeout(fn,ms); };
-  function boot(){
-    peer=new Peer(undefined, PEER_OPTS);
-    peer.on("open",dial);
-    peer.on("disconnected",()=>later(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(e){} },1500));
-    peer.on("error",e=>{ onstatus(false,e.type);
-      if(e.type==="peer-unavailable") later(dial,2000);
-      else later(()=>{ try{peer.destroy()}catch(x){} boot(); },2500); });
-  }
-  function dial(){
-    if(!peer||peer.destroyed||peer.disconnected) return;
-    if(conn){ try{conn.close()}catch(e){} }
-    const c=conn=peer.connect(roomId(code),{reliable:true});
-    c.on("open",()=>onstatus(true));
-    c.on("data",onmsg);
-    c.on("close",()=>{ if(conn===c){ conn=null; onstatus(false,"closed"); later(dial,1500); } });
-  }
-  boot();
-  return { send:p=>{ if(conn&&conn.open){ try{conn.send(p)}catch(e){} } } };
-}
+const connectHost=(code,onmsg,onstatus)=>link(code,"host",onmsg,onstatus);
+const connectPlayer=(code,onmsg,onstatus)=>link(code,"player",onmsg,onstatus);
 
 /* ============ SOUND + CONFETTI ============ */
 let ac, soundOn=true;
@@ -469,7 +451,7 @@ function runHost(){
   let raf=null, lastTick=-1;
   $("codeChip").textContent = code;
 
-  const net = connectHost(code, onMsg, ok=>{ if(!ok) $("hint").textContent="⚠️ Connection problem — check the internet connection"; });
+  const net = connectHost(code, onMsg, ok=>{ $("hint").textContent = ok ? "Scan the QR with your phone to join" : "⚠️ No connection — check the internet"; if(ok) pushState(); });
   setInterval(pushState, 2500);
 
   /* ---- network ---- */
@@ -595,7 +577,7 @@ function runHost(){
         <div class="qr">${qrSvg(joinUrl)}</div>
         <div class="url">${esc(location.host+location.pathname)}</div>
         <div class="code">${code}</div>
-        ${HAS_PEER?"":`<div class="demo"><b>Offline demo.</b> The connection library did not load, so only tabs of this browser can join.</div>`}
+        ${HAS_NET?"":`<div class="demo"><b>Offline demo.</b> The connection library did not load, so only tabs of this browser can join.</div>`}
       </div>
     </div>
     <div class="road enter"><span class="van" style="animation-duration:7s"><i>🚚</i></span><span class="van" style="animation-duration:11s;animation-delay:-4s"><i>🛵</i></span><span class="van" style="animation-duration:9s;animation-delay:-6s"><i>🚲</i></span></div>`;
@@ -717,7 +699,8 @@ function runPlayer(){
       me.name=n; store.set("toe-name",n); store.set("toe-av",me.av);
       $("pMe").innerHTML=`<span style="font-size:24px">${me.av}</span>${esc(me.name)}`; $("pPts").style.display="";
       pv.innerHTML=`<div class="pcenter"><div class="pbig">📡</div><div class="ptitle">Connecting…</div><div class="prank" id="pStat">Room ${room}</div></div>`;
-      net=connectPlayer(room,onMsg,(ok,why)=>{ if(ok) hello(); else { const el=$("pStat"); if(el) el.textContent = why==="peer-unavailable" ? `Room ${room} not found. Check the code on the big screen.` : `Room ${room} · reconnecting…`; } });
+      net=connectPlayer(room,onMsg,ok=>{ if(ok) hello(); else { const el=$("pStat"); if(el) el.textContent=`Room ${room} · reconnecting…`; } });
+      setTimeout(()=>{ const el=$("pStat"); if(el&&!joined) el.textContent=`Still looking for room ${room}… Check the code on the big screen.`; },7000);
       setInterval(hello,3000);
     };
   }
