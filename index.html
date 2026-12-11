@@ -87,7 +87,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 
 /* intro */
 .intro{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:26px 30px;box-shadow:8px 8px 0 var(--ink)}
-.intro h1{font-size:clamp(38px,4.6vw,68px);line-height:1;margin:6px 0 4px}
+.intro h1{font-size:clamp(30px,3.4vw,50px);line-height:1;margin:6px 0 4px}
 .intro .meta{color:var(--muted);font-family:'DM Mono';font-size:14px;margin-bottom:16px}
 .lesson{font-size:clamp(17px,1.55vw,23px);line-height:1.5}
 .lesson p{margin-bottom:10px;animation:enter .5s both}
@@ -108,6 +108,37 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 .dots span{width:36px;height:8px;border-radius:4px;border:2px solid var(--ink);background:#fff}
 .dots .done{background:var(--io)} .dots .cur{background:var(--do)}
 
+.lesson2{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.lhead{font-size:28px;font-weight:500;line-height:1.3}
+.frow{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 18px 14px;box-shadow:4px 4px 0 var(--ink)}
+.frow.bad{background:repeating-linear-gradient(135deg,#fff 0 12px,#1a23400f 12px 24px);box-shadow:none}
+.frow .tag{align-self:center;font-family:'Bagel Fat One';font-size:26px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--ink);flex:none;margin-right:6px;background:var(--card)}
+.frow.good .tag{background:var(--io);color:#fff}
+.frow.bad .tag{background:var(--ink);color:#fff}
+.frow .why{align-self:center;margin-left:auto;font-family:'DM Mono';font-size:16px;color:var(--muted);text-align:right;max-width:250px;line-height:1.3}
+.wb{display:flex;flex-direction:column;align-items:center;gap:4px;animation:popin .45s cubic-bezier(.2,1.6,.4,1) both}
+.wb small{font-family:'DM Mono';font-size:13px;letter-spacing:.5px;color:var(--muted);min-height:17px;white-space:nowrap}
+.wb b{font-size:38px;font-weight:800;line-height:1;padding:10px 16px;border-radius:12px;border:3px solid transparent;white-space:nowrap}
+.wb.x-w b{padding:10px 2px}
+.wb.x-v b{border-color:var(--ink);background:var(--card)}
+.wb.x-io b{background:var(--io);color:#fff;border-color:var(--ink)}
+.wb.x-do b{background:var(--do);border-color:var(--ink)}
+.wb.x-pp b{border:3px dashed var(--ink);font-family:'DM Mono';font-weight:500;background:#fff}
+.frow.bad .wb b{text-decoration:line-through;text-decoration-thickness:4px;opacity:.75}
+.cat{display:flex;gap:12px;align-items:flex-start;background:var(--kraft-l);border:2px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:22px;line-height:1.4;animation:enter .5s .5s both}
+.cat>i{font-style:normal;flex:none;font-family:'DM Mono';font-size:13px;background:var(--ink);color:var(--paper);border-radius:999px;padding:4px 10px;margin-top:4px}
+#toast{position:fixed;left:calc((100vw - 370px)/2);top:84px;transform:translateX(-50%);z-index:40;pointer-events:none}
+.toastc{font-family:'Bagel Fat One';font-size:34px;background:var(--ink);color:var(--paper);padding:12px 30px;border-radius:999px;border:4px solid var(--do);box-shadow:0 12px 30px #1a234055;white-space:nowrap;animation:toast 1.5s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes toast{0%{opacity:0;transform:translateY(-30px) scale(.5)}15%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px) scale(.9)}}
+.rolling .opt,.rolling .tile{animation:jit .11s infinite}
+@keyframes jit{50%{transform:translateY(-3px) rotate(-.7deg)}}
+.meter{display:flex;gap:6px;align-items:center;font-family:'DM Mono';font-size:14px}
+.meter i{width:30px;height:12px;border-radius:6px;border:2px solid var(--ink);background:#fff}
+.meter i.on{background:var(--do)}
+.pup{font-family:'Bagel Fat One';font-size:22px;color:var(--io);animation:popin .5s .5s both}
+.pfast{font-family:'DM Mono';background:var(--do);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;animation:popin .5s .3s both}
+body.flash{animation:flash .7s}
+@keyframes flash{0%{background-color:#a9cbff}}
 /* question */
 .qwrap{padding:0}
 .q-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -172,6 +203,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 .row .nm{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .st{font-size:15px;min-width:22px;text-align:center}
 .row .sc{font-family:'DM Mono';font-weight:500;font-size:17px;min-width:52px;text-align:right}
+.row .mv{font-family:'DM Mono';font-size:12px;color:var(--do);min-width:24px;text-align:right}
 .row .delta{position:absolute;right:8px;top:-4px;font-family:'DM Mono';font-size:13px;color:var(--do);opacity:0;pointer-events:none}
 .row .delta.go2{animation:float 1.6s ease-out}
 @keyframes float{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
@@ -188,9 +220,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 .pod .sc{font-family:'DM Mono';color:var(--muted);margin-bottom:8px}
 .pod .blk{border:3px solid var(--ink);border-bottom:none;border-radius:16px 16px 0 0;background:var(--kraft);font-family:'Bagel Fat One';font-size:56px;display:grid;place-items:center;box-shadow:6px 0 0 var(--ink);transform-origin:bottom;animation:rise .9s cubic-bezier(.2,1.3,.4,1) both;
   background-image:repeating-linear-gradient(90deg,#00000008 0 2px,transparent 2px 9px)}
-.pod.p1 .blk{height:210px;animation-delay:.9s;background-color:var(--do)}
-.pod.p2 .blk{height:150px;animation-delay:.5s}
-.pod.p3 .blk{height:105px;animation-delay:.2s}
+.pod.p1 .blk{height:210px;animation-delay:3.2s;background-color:var(--do)}
+.pod.p2 .blk{height:150px;animation-delay:1.6s}
+.pod.p3 .blk{height:105px;animation-delay:.4s}
+.pod .who{animation:enter .5s both}
+.pod.p3 .who{animation-delay:.6s}.pod.p2 .who{animation-delay:1.8s}.pod.p1 .who{animation-delay:3.4s}
 @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
@@ -244,6 +278,7 @@ body.phone{overflow:auto}
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<div id="toast"></div>
 
 <!-- HOST (projector) -->
 <div id="host">
@@ -282,15 +317,41 @@ const QUESTIONS_PER_ROUTE = 3;
 const IO = t => `<span class="io">${t}</span>`;
 const DO = t => `<span class="do">${t}</span>`;
 const P  = t => `<span class="prep">${t}</span>`;
-const STRIP = `<div class="strip"><div class="end">🧑‍💼<small>SENDER</small></div><div class="track"></div><div class="pkg">📦<small>DO</small></div><div class="end">🙋<small>IO</small></div></div>`;
+const LBL = {w:"",v:"verb",io:"🙋 who gets it?",do:"📦 what?",pp:"+"};
+const LESSONS = [
+{head:"Some verbs deliver <b>two things</b>: a package 📦 and a person 🙋.",
+ rows:[{parts:[["w","She"],["v","gave"],["io","her brother"],["do","a present"]]}],
+ cat:"«Va donar <b>un regal</b> <b>al seu germà</b>.» <b>Què?</b> → un regal (CD = direct object). <b>A qui?</b> → al seu germà (CI = indirect object)."},
+{head:"Person at the end? You need <b>TO</b> or <b>FOR</b>.",
+ rows:[{tag:"✈️",parts:[["w","He"],["v","sent"],["do","a message"],["pp","to"],["io","Laura"]],why:"it travels: give, send, lend, show, tell"},
+       {tag:"🎁",parts:[["w","He"],["v","cooked"],["do","dinner"],["pp","for"],["io","Laura"]],why:"a favour: buy, make, cook, get, find"}],
+ cat:"<b>TO</b> = «a»: la cosa viatja fins a algú. <b>FOR</b> = «per a»: fas un favor a algú."},
+{head:"Same meaning, <b>two orders</b>. Flip it!",
+ rows:[{tag:"A",parts:[["w","I"],["v","sent"],["io","Anna"],["do","a letter"]],why:"person first → no preposition"},
+       {tag:"B",parts:[["w","I"],["v","sent"],["do","a letter"],["pp","to"],["io","Anna"]],why:"package first → to / for"}],
+ cat:"Si la persona va just després del verb, <b>sense preposició</b>. Si va al final, cal <b>to / for</b>. 📱 Al mòbil: toca les peces en ordre. Compte, n'hi ha de trampa!"},
+{head:"<b>it / them</b> are fragile: they go right after the verb.",
+ rows:[{k:"good",tag:"✓",parts:[["v","Give"],["do","it"],["pp","to"],["io","me"]]},
+       {k:"bad",tag:"✗",parts:[["v","Give"],["io","me"],["do","it"]]}],
+ cat:"En català diem «dona-<b>me'l</b>», però en anglès no es diu <i>give me it</i>. Primer el pronom de la cosa: <b>give it to me</b>."},
+{head:"Banned verbs: <b>explain · describe · suggest · say</b> always need TO.",
+ rows:[{k:"bad",tag:"✗",parts:[["v","Explain"],["io","me"],["do","the rule"]]},
+       {k:"good",tag:"✓",parts:[["v","Explain"],["do","the rule"],["pp","to"],["io","me"]]}],
+ cat:"L'error més típic! «Explica'm la norma» → <b>explain the rule to me</b>. I recorda: <b>tell me</b> ✓, però <i>say me</i> ✗ → <b>say it to me</b>."},
+{head:"Final boss! In the passive, <b>the person can be the subject</b>.",
+ rows:[{tag:"💬",parts:[["w","They"],["v","gave"],["io","Tom"],["do","a prize"]],why:"active"},
+       {k:"good",tag:"✓",parts:[["io","Tom"],["v","was given"],["do","a prize"]],why:"passive · most common"}],
+ cat:"En català no podem dir «En Tom va ser donat un premi», però en anglès és el més natural. També val <b>A prize was given to Tom</b>. Amb els verbs prohibits, només així: <b>The rules were explained to us</b>."}
+];
+function lessonHTML(l){
+  let n=0;
+  return `<div class="lesson2"><div class="lhead">${l.head}</div>${l.rows.map(r=>`<div class="frow ${r.k||""}">${r.tag?`<span class="tag">${r.tag}</span>`:""}${r.parts.map(([t,x])=>`<div class="wb x-${t}" style="animation-delay:${(.25+(n++)*.13).toFixed(2)}s"><small>${LBL[t]}</small><b>${x}</b></div>`).join("")}${r.why?`<span class="why">${r.why}</span>`:""}</div>`).join("")}<div class="cat" style="animation-delay:${(.4+n*.13).toFixed(2)}s"><i>CAT</i><div>${l.cat}</div></div></div>`;
+}
+const lessonBlocks = l => l.rows.reduce((a,r)=>a+r.parts.length,0);
 
 const LEVELS = [
 { name:"The sorting office", time:22, pts:100,
-  lesson:`${STRIP}<p>Some verbs deliver <b>two objects</b>: the ${DO("package")} (direct object: <i>what?</i>) and the ${IO("person who receives it")} (indirect object: <i>to whom?</i>).</p>
-  <div class="examples">
-    <div class="ex"><small>Route A · verb + person + package</small>She gave ${IO("her brother")} ${DO("a present")}.</div>
-    <div class="ex"><small>Route B · verb + package + to/for + person</small>She gave ${DO("a present")} ${P("to")} ${IO("her brother")}.</div>
-  </div>`,
+  lesson:LESSONS[0],
   qs:[
     {p:"Who receives the package? (indirect object)", q:"“My grandma gave me a scarf.”", o:["me","a scarf","My grandma","gave"], e:`To whom? → ${IO("me")}. What? → ${DO("a scarf")}.`},
     {p:"What is the package? (direct object)", q:"“The waiter brought us the bill.”", o:["the bill","us","The waiter","brought"], e:`What? → ${DO("the bill")}. To whom? → ${IO("us")}.`},
@@ -300,12 +361,7 @@ const LEVELS = [
     {p:"What is the package? (direct object)", q:"“He lent his brother fifty euros.”", o:["fifty euros","his brother","He","lent"], e:`What did he lend? → ${DO("fifty euros")}.`},
   ]},
 { name:"Label it: TO or FOR?", time:18, pts:150,
-  lesson:`${STRIP}<p>If the person goes <b>after</b> the package, the label needs a preposition.</p>
-  <p>${P("TO")} = the package <b>travels</b> to someone: <i>give, send, lend, sell, show, offer, tell, pass</i>.<br>${P("FOR")} = you do it <b>as a favour</b> for someone: <i>buy, make, cook, get, find, book, build</i>.</p>
-  <div class="examples">
-    <div class="ex">He sent ${DO("a message")} ${P("to")} ${IO("Laura")}.</div>
-    <div class="ex">He cooked ${DO("dinner")} ${P("for")} ${IO("Laura")}.</div>
-  </div>`,
+  lesson:LESSONS[1],
   qs:[
     {p:"Complete the label", q:"She sold her old bike ___ a neighbour.", o:["to","for","at","(nothing)"], e:`<i>sell</i>: the bike travels to the neighbour → ${P("to")}.`},
     {p:"Complete the label", q:"I'll cook dinner ___ you tonight.", o:["for","to","at","(nothing)"], e:`<i>cook</i>: a favour → ${P("for")}.`},
@@ -316,12 +372,7 @@ const LEVELS = [
     {p:"Complete the label", q:"Please show your ticket ___ the driver.", o:["to","for","at","(nothing)"], e:`<i>show</i> → ${P("to")}.`},
   ]},
 { name:"Reroute the parcel", time:30, pts:200,
-  lesson:`${STRIP}<p>Same delivery, two routes. You can <b>flip</b> the sentence — just add or remove ${P("to")} / ${P("for")}.</p>
-  <div class="examples">
-    <div class="ex">I told ${IO("the police")} ${DO("the truth")}. ⇄ I told ${DO("the truth")} ${P("to")} ${IO("the police")}.</div>
-    <div class="ex"><span class="x">I told to the police the truth.</span> ✗ never preposition + person before the package</div>
-  </div>
-  <p>📱 On your phone: <b>tap the pieces in order</b> to build the sentence. Careful, there are extra pieces!</p>`,
+  lesson:LESSONS[2],
   qs:[
     {k:"build", p:"Reroute it: package first, then the person", q:"She sent her grandma a postcard.", tiles:["She","sent","a postcard","her grandma","to","for"], ok:["She sent a postcard to her grandma"], e:`She sent ${DO("a postcard")} ${P("to")} ${IO("her grandma")}.`},
     {k:"build", p:"Reroute it: package first, then the person", q:"He found me a seat.", tiles:["He","found","a seat","me","to","for"], ok:["He found a seat for me"], e:`He found ${DO("a seat")} ${P("for")} ${IO("me")}.`},
@@ -331,12 +382,7 @@ const LEVELS = [
     {k:"build", p:"Reroute it: NO preposition this time", q:"I'll lend my bike to Paula.", tiles:["I'll","lend","my bike","Paula","to","for"], ok:["I'll lend Paula my bike"], e:`I'll lend ${IO("Paula")} ${DO("my bike")}.`},
   ]},
 { name:"Fragile: pronouns", time:28, pts:250,
-  lesson:`${STRIP}<p>⚠️ Fragile! When the ${DO("package")} is a <b>pronoun</b> (<i>it, them</i>), it must go right after the verb, and the person needs ${P("to")} / ${P("for")}.</p>
-  <div class="examples">
-    <div class="ex">Give ${DO("it")} ${P("to")} ${IO("me")}. ✓ &nbsp; <span class="x">Give me it.</span> ✗</div>
-    <div class="ex">I sent ${DO("them")} ${P("to")} ${IO("her")}. ✓ &nbsp; <span class="x">I sent her them.</span> ✗</div>
-    <div class="ex"><small>If only the person is a pronoun, both routes work</small>Give ${IO("me")} ${DO("the book")}. ✓</div>
-  </div>`,
+  lesson:LESSONS[3],
   qs:[
     {k:"build", p:"Replace “the keys” with a pronoun", q:"I sent Ana the keys.", tiles:["I","sent","them","it","Ana","to","for"], ok:["I sent them to Ana"], e:`I sent ${DO("them")} ${P("to")} ${IO("Ana")}.`},
     {k:"build", p:"Replace “the book” with a pronoun", q:"Give me the book.", tiles:["Give","it","them","me","to","for"], ok:["Give it to me"], e:`Give ${DO("it")} ${P("to")} ${IO("me")}.`},
@@ -345,13 +391,7 @@ const LEVELS = [
     {p:"Choose the best answer", q:"“Those photos are amazing!” — “Show ___!”", o:["them to your parents","your parents them","to your parents them","them your parents"], e:`show ${DO("them")} ${P("to")} ${IO("your parents")}.`},
   ]},
 { name:"Banned parcels", time:18, pts:300,
-  lesson:`${STRIP}<p>🚫 Some verbs <b>refuse</b> Route A (verb + person + package). They always need ${P("to")}:</p>
-  <p><b>explain · describe · suggest · say · mention · announce</b></p>
-  <div class="examples">
-    <div class="ex"><span class="x">Can you explain me the exercise?</span> ✗ the classic mistake!</div>
-    <div class="ex">Can you explain ${DO("the exercise")} ${P("to")} ${IO("me")}? ✓</div>
-    <div class="ex"><small>tell vs say</small>He told ${IO("me")} ${DO("a secret")}. ✓ &nbsp; <span class="x">He said me a secret.</span> ✗</div>
-  </div>`,
+  lesson:LESSONS[4],
   qs:[
     {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["Can you explain the exercise to me?","Can you explain me the exercise?","Can you explain to me it?","Can you explain the exercise me?"], e:`<i>explain</i> → ${DO("something")} ${P("to")} ${IO("someone")}. Always.`},
     {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["She described the thief to the police.","She described the police the thief.","She described to the police him.","She described the thief the police."], e:`<i>describe</i> never takes two objects without ${P("to")}.`},
@@ -360,13 +400,7 @@ const LEVELS = [
     {p:"Only one parcel passes the check", q:"Which sentence is correct?", o:["They announced the results to the students.","They announced the students the results.","They announced to the students them.","They announced the results the students."], e:`<i>announce</i> → always ${P("to")}.`},
   ]},
 { name:"BOSS · Customs (passive)", time:30, pts:400,
-  lesson:`${STRIP}<p>Final boss! Two objects = <b>two possible passives</b>. The most natural one starts with the ${IO("person")}.</p>
-  <div class="examples">
-    <div class="ex"><small>Active</small>They gave ${IO("Tom")} ${DO("a prize")}.</div>
-    <div class="ex"><small>Passive 1 · most common</small>${IO("Tom")} was given ${DO("a prize")}.</div>
-    <div class="ex"><small>Passive 2</small>${DO("A prize")} was given ${P("to")} ${IO("Tom")}.</div>
-  </div>
-  <p>🚫 Banned verbs (<i>explain, describe, say…</i>) only allow passive 2: <span class="x">We were explained the rules</span>.</p>`,
+  lesson:LESSONS[5],
   qs:[
     {k:"build", p:"Make it passive — start with the person", q:"They gave Tom a prize.", tiles:["Tom","was","were","given","gave","a prize","to"], ok:["Tom was given a prize"], e:`${IO("Tom")} was given ${DO("a prize")}.`},
     {k:"build", p:"Make it passive — careful with this verb!", q:"They explained the rules to us.", tiles:["The rules","We","were","was","explained","to","us"], ok:["The rules were explained to us"], e:`Banned verb! Only: ${DO("The rules")} were explained ${P("to")} ${IO("us")}.`},
@@ -412,18 +446,55 @@ const connectHost=(code,onmsg,onstatus)=>link(code,"host",onmsg,onstatus);
 const connectPlayer=(code,onmsg,onstatus)=>link(code,"player",onmsg,onstatus);
 
 /* ============ SOUND + CONFETTI ============ */
-let ac, soundOn=true;
+let ac, soundOn=true, nbuf;
+function actx(){ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume(); return ac; }
 function beep(freqs,dur=.12,type="sine",vol=.14,gap=.09){
   if(!soundOn) return;
-  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)();
-    freqs.forEach((f,i)=>{ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;
+  try{ const a=actx();
+    freqs.forEach((f,i)=>{ const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*gap;
       o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur); });
+      o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur); });
   }catch(e){}
 }
-const sfx={ join:()=>beep([520,780],.1,"triangle",.1,.07), in:()=>beep([900],.05,"square",.04), tick:()=>beep([1000],.05,"square",.05),
-  reveal:()=>beep([440,660,880,1320],.16,"triangle"), level:()=>beep([523,659,784,1046],.2,"triangle",.14,.12),
-  win:()=>beep([523,659,784,1046,784,1046,1318],.25,"triangle",.15,.13), ok:()=>beep([660,990],.15,"triangle"), ko:()=>beep([220,160],.22,"sawtooth",.07,.13) };
+function drop(f0,f1,dur,vol=.3,type="sine"){
+  if(!soundOn) return;
+  try{ const a=actx(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
+    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+function noise(dur,f0,f1,vol=.2,delay=0){
+  if(!soundOn) return;
+  try{ const a=actx();
+    if(!nbuf){ nbuf=a.createBuffer(1,a.sampleRate,a.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+delay;
+    src.buffer=nbuf;src.loop=true;f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.2);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    src.connect(f).connect(g).connect(a.destination);src.start(t);src.stop(t+dur+.05);
+  }catch(e){}
+}
+const sfx={
+  join:()=>beep([520,780,1040],.1,"triangle",.12,.06),
+  in:()=>beep([900,1200],.05,"square",.05,.05),
+  pop:i=>beep([560+((i||0)%6)*90],.07,"triangle",.1),
+  tock:s=>beep([s%2?520:620],.04,"sine",.06),
+  tick:()=>beep([1050,1050],.05,"square",.08,.12),
+  whoosh:()=>noise(.4,300,3200,.22),
+  roll:(n=14)=>{ beep(Array.from({length:n},(_,i)=>170+i*14),.05,"triangle",.1,.075); noise(n*.075,900,2400,.06); },
+  thud:()=>{ drop(170,42,.22,.45); noise(.07,2500,700,.25); },
+  reveal:()=>beep([523,659,784,1046],.18,"triangle",.14,.07),
+  coins:()=>beep([1318,1568,1318,1568,1760,2093],.06,"square",.05,.09),
+  up:()=>beep([523,784,1046,1568],.1,"triangle",.13,.06),
+  fire:()=>{ noise(.6,300,2800,.18); beep([392,494,587,784],.12,"sawtooth",.06,.07); },
+  perfect:()=>beep([523,659,784,1046,1318,1568,2093],.2,"triangle",.14,.07),
+  level:()=>{ noise(.3,400,2500,.12); beep([392,523,659,784,1046],.2,"triangle",.14,.1); },
+  win:()=>beep([523,659,784,1046,784,1046,1318,1568],.3,"triangle",.16,.13),
+  applause:()=>{ for(let i=0;i<45;i++) noise(.09,1200+Math.random()*1800,900,.05+Math.random()*.08,Math.random()*2.8); },
+  ok:()=>{ beep([660,880,1320],.15,"triangle",.14,.07); },
+  ko:()=>drop(260,110,.35,.14,"sawtooth"),
+  tap:()=>beep([820],.03,"square",.05),
+  send:()=>noise(.3,500,3500,.2)
+};
 const cv=$("confetti"), cx=cv.getContext("2d"); let parts=[], confRAF=null;
 function rs(){cv.width=innerWidth;cv.height=innerHeight} rs(); addEventListener("resize",rs);
 function burst(n){
@@ -465,7 +536,7 @@ function runHost(){
         net.send({t:"welcome",to:p.id}); pushState();
       } else if(m.hello) { net.send({t:"welcome",to:p.id}); pushState(); }
     }
-    if(m.t==="ans" && H.phase==="q" && H.cur && m.qid===H.cur.qid && players.has(m.id)){
+    if(m.t==="ans" && H.phase==="q" && H.cur && !H.cur.closed && m.qid===H.cur.qid && players.has(m.id)){
       if(!H.cur.answers.has(m.id)){
         const ratio=Math.max(0,(H.cur.deadline-performance.now())/(H.cur.time*1000));
         H.cur.answers.set(m.id,{v:m.v,ratio,ok:check(m.v)});
@@ -487,7 +558,7 @@ function runHost(){
     if(H.phase==="q"){ const c=H.cur; Object.assign(s,{qid:c.qid,lvl:H.L+1,i:H.Q+1,of:H.plan[H.L].length,prompt:c.q.p,text:c.q.q,kind:c.kind,opts:c.opts,tiles:c.tiles,time:c.time,endsIn:Math.max(0,Math.round(c.deadline-performance.now())),pts:c.pts}); }
     if(H.phase==="reveal"||H.phase==="end"){
       const r=ranks(), res={};
-      r.forEach((p,i)=>res[p.id]=[p.last?p.last.ok:0,p.last?p.last.gained:0,p.score,i+1,p.streak]);
+      r.forEach((p,i)=>res[p.id]=[p.last?p.last.ok:0,p.last?p.last.gained:0,p.score,i+1,p.streak,p.delta||0,p.fast||0]);
       s.res=res; if(H.cur){ s.qid=H.cur.qid; s.answer=H.cur.answerText; }
     }
     return s;
@@ -495,8 +566,12 @@ function runHost(){
   function pushState(){ net.send(snapshot()); }
 
   /* ---- flow ---- */
-  act.onclick = () => ({lobby:startGame,intro:startQuestion,q:reveal,reveal:advance,end:resetGame})[H.phase]();
-  function setPhase(p){ H.phase=p; render(); pushState(); }
+  act.onclick = () => { if(H.busy) return; ({lobby:startGame,intro:startQuestion,q:reveal,reveal:advance,end:resetGame})[H.phase](); };
+  const timers=[]; const after=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  const tq=[]; let tBusy=false;
+  function toast(html,snd){ tq.push([html,snd]); if(!tBusy) nextToast(); }
+  function nextToast(){ const t=tq.shift(), el=$("toast"); if(!t){ tBusy=false; el.innerHTML=""; return; } tBusy=true; el.innerHTML=`<div class="toastc">${t[0]}</div>`; t[1]&&t[1](); setTimeout(nextToast,1500); }
+  function setPhase(p){ timers.splice(0).forEach(clearTimeout); tq.length=0; H.phase=p; render(); pushState(); }
   function startGame(){
     if(players.size<1){ act.classList.remove("nudge"); void act.offsetWidth; act.classList.add("nudge"); $("hint").textContent="Wait! No couriers have joined yet."; return; }
     players.forEach(p=>Object.assign(p,{score:0,streak:0,hits:0,last:null}));
@@ -508,35 +583,49 @@ function runHost(){
     const c={qid:++H.qid,q,kind:q.k||"mc",time:l.time,pts:l.pts,answers:new Map(),deadline:performance.now()+l.time*1000};
     if(c.kind==="build"){ c.tiles=shuffle(q.tiles); c.answerText=q.ok[0]+"."; }
     else { const o=shuffle(q.o.map((t,i)=>({t,r:i===0}))); c.opts=o.map(x=>x.t); c.correct=o.findIndex(x=>x.r); c.answerText=q.o[0]; }
-    H.cur=c; setPhase("q"); lastTick=-1; cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
+    H.cur=c; setPhase("q"); sfx.whoosh(); lastTick=-1; cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
   }
   function tick(){
-    if(H.phase!=="q") return;
+    if(H.phase!=="q"||H.cur.closed) return;
     const c=H.cur, left=Math.max(0,(c.deadline-performance.now())/1000), ratio=left/c.time;
     const tr=$("truck"), rt=$("roadtimer");
     if(tr){ tr.style.left=`calc(54px + (100% - 170px) * ${ratio})`; $("secs").textContent=Math.ceil(left)+"s"; rt.classList.toggle("low",left<=5); }
-    const s=Math.ceil(left); if(left<=5&&s!==lastTick&&s>0){lastTick=s;sfx.tick();}
+    const s=Math.ceil(left); if(s!==lastTick&&s>0){ lastTick=s; left<=5?sfx.tick():sfx.tock(s); }
     if(left<=0) return reveal();
     raf=requestAnimationFrame(tick);
   }
   function reveal(){
-    if(H.phase!=="q") return;
-    cancelAnimationFrame(raf);
-    const c=H.cur; let right=0;
+    if(H.phase!=="q"||H.cur.closed) return;
+    H.cur.closed=true; H.busy=true; cancelAnimationFrame(raf);
+    const q=stage.querySelector(".qwrap"); if(q) q.classList.add("rolling");
+    sfx.roll(); setTimeout(doReveal,1150);
+  }
+  function doReveal(){
+    const c=H.cur, before=ranks(), lead0=before[0]&&before[0].score>0?before[0].id:null; let right=0, fast=null;
     players.forEach(p=>{
       const a=c.answers.get(p.id);
-      if(a&&a.ok){ p.streak++; p.hits++; right++; let g=c.pts+Math.round(c.pts*.5*a.ratio); if(p.streak>=3) g=Math.round(g*1.5); p.score+=g; p.last={ok:1,gained:g}; }
+      if(a&&a.ok){ p.streak++; p.hits++; right++; let g=c.pts+Math.round(c.pts*.5*a.ratio); if(p.streak>=3) g=Math.round(g*1.5); p.score+=g; p.last={ok:1,gained:g}; if(!fast||a.ratio>fast.r) fast={p,r:a.ratio}; }
       else { p.streak=0; p.last={ok:a?0:2,gained:0}; }
     });
-    c.right=right; H.phase="reveal"; sfx.reveal(); if(right) burst(30+right*4);
-    revealRender(); updateAct(); renderBoard(true); pushState();
+    const now=ranks(); now.forEach((p,i)=>{ p.delta=before.indexOf(p)-i; p.fast=fast&&fast.p===p?1:0; });
+    c.right=right; H.phase="reveal"; H.busy=false;
+    const q=stage.querySelector(".qwrap"); if(q) q.classList.remove("rolling");
+    sfx.thud(); revealRender(); updateAct(); renderBoard(true); pushState();
+    if(right){ setTimeout(sfx.reveal,160); setTimeout(sfx.coins,560); burst(30+right*4); } else setTimeout(sfx.ko,200);
+    if(players.size>1 && right){
+      if(right===players.size){ toast("📦 Perfect delivery!",sfx.perfect); setTimeout(()=>burst(180),250); }
+      else toast("⚡ Fastest: "+esc(fast.p.name));
+      const hot=now.filter(p=>p.streak===3).slice(0,2);
+      if(hot.length) toast("🔥 "+hot.map(p=>esc(p.name)).join(" & ")+" on fire! ×1.5",sfx.fire);
+      if(lead0 && now[0].id!==lead0) toast("👑 New leader: "+esc(now[0].name),sfx.up);
+    }
   }
   function advance(){
     H.Q++;
-    if(H.Q>=H.plan[H.L].length){ H.Q=0; H.L++; if(H.L>=LEVELS.length){ H.cur=null; setPhase("end"); sfx.win(); setTimeout(()=>burst(260),900); setTimeout(()=>burst(200),1700); return; } sfx.level(); setPhase("intro"); }
+    if(H.Q>=H.plan[H.L].length){ H.Q=0; H.L++; if(H.L>=LEVELS.length){ H.cur=null; setPhase("end"); return; } sfx.level(); setPhase("intro"); }
     else startQuestion();
   }
-  function resetGame(){ players.forEach(p=>Object.assign(p,{score:0,streak:0,hits:0,last:null})); H.cur=null; setPhase("lobby"); }
+  function resetGame(){ players.forEach(p=>Object.assign(p,{score:0,streak:0,hits:0,last:null,delta:0,fast:0})); H.cur=null; setPhase("lobby"); }
 
   /* ---- render ---- */
   function updateAct(){
@@ -554,8 +643,9 @@ function runHost(){
     $("stagebox").scrollTop=0; renderBoard(); fit();
   }
   function fit(){
-    const box=$("stagebox"); let z=1; stage.style.zoom=1;
-    while(box.scrollHeight>box.clientHeight+1 && z>.5){ z-=.03; stage.style.zoom=z; }
+    const box=$("stagebox"), over=()=>box.scrollHeight>box.clientHeight+1; let z=1; stage.style.zoom=1;
+    if(over()){ while(over() && z>.5){ z-=.03; stage.style.zoom=z; } }
+    else { while(z<1.5){ z+=.03; stage.style.zoom=z; if(over()){ z-=.03; stage.style.zoom=z; break; } } }
   }
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
   function qrSvg(text){
@@ -592,12 +682,12 @@ function runHost(){
   function renderIntro(){
     const l=LEVELS[H.L];
     stage.innerHTML=`<div class="intro enter">
-      <div class="kicker">Route ${H.L+1} of ${LEVELS.length}</div>
+      <div class="kicker">Route ${H.L+1} of ${LEVELS.length} · ${H.plan[H.L].length} deliveries · ${l.pts} pts each</div>
       <h1 class="fat">${l.name}</h1>
-      <div class="meta">${H.plan[H.L].length} deliveries · ${l.pts} pts each · ${l.time}s</div>
-      <div class="lesson">${l.lesson}</div>
+      ${lessonHTML(l.lesson)}
       <div class="dots">${LEVELS.map((_,i)=>`<span class="${i<H.L?"done":i===H.L?"cur":""}"></span>`).join("")}</div>
     </div>`;
+    for(let i=0,n=lessonBlocks(l.lesson);i<n;i++) after(250+i*130,()=>sfx.pop(i));
   }
   function renderQuestion(){
     const c=H.cur, q=c.q;
@@ -632,7 +722,9 @@ function runHost(){
   function renderEnd(){
     const r=ranks(), order=[1,0,2].filter(i=>r[i]);
     stage.innerHTML=`<div class="endw enter"><div class="kicker">All routes completed</div><h1 class="mega fat" style="font-size:clamp(40px,5.4vw,84px)">Courier of <span>the year</span></h1>
-      <div class="podium">${order.map(i=>`<div class="pod p${i+1}"><div class="v">${r[i].av}</div><div class="nm">${esc(r[i].name)}</div><div class="sc">${r[i].score} pts</div><div class="blk">${i+1}</div></div>`).join("")}</div></div>`;
+      <div class="podium">${order.map(i=>`<div class="pod p${i+1}"><div class="who"><div class="v">${r[i].av}</div><div class="nm">${esc(r[i].name)}</div><div class="sc">${r[i].score} pts</div></div><div class="blk">${i+1}</div></div>`).join("")}</div></div>`;
+    after(0,()=>sfx.roll(5)); after(450,sfx.thud); after(1100,()=>sfx.roll(6)); after(1650,sfx.thud); after(2100,()=>sfx.roll(14));
+    after(3250,()=>{ sfx.thud(); sfx.win(); sfx.applause(); burst(280); }); after(4100,()=>burst(220)); after(5000,()=>burst(160));
   }
 
   /* ---- leaderboard ---- */
@@ -644,7 +736,7 @@ function runHost(){
     r.forEach((p,i)=>{
       let el=board.querySelector(`[data-id="${p.id}"]`);
       if(!el){ el=document.createElement("div"); el.className="row"; el.dataset.id=p.id; el.style.top=(Math.min(i,cap)*ROW)+"px";
-        el.innerHTML=`<div class="pos"></div><div class="av"></div><div class="nm"></div><div class="st"></div><div class="sc">0</div><div class="delta"></div>`; board.appendChild(el); }
+        el.innerHTML=`<div class="pos"></div><div class="av"></div><div class="nm"></div><div class="mv"></div><div class="st"></div><div class="sc">0</div><div class="delta"></div>`; board.appendChild(el); }
       el.style.top=(Math.min(i,cap)*ROW)+"px"; el.style.opacity=i<cap?1:0;
       el.classList.toggle("top1",i===0&&p.score>0);
       el.querySelector(".pos").textContent=i+1;
@@ -652,6 +744,8 @@ function runHost(){
       el.querySelector(".nm").textContent=p.name;
       let st=""; if(H.phase==="q"&&H.cur&&H.cur.answers.has(p.id)) st="📦"; else if(H.phase==="reveal"&&p.last) st=p.last.ok===1?(p.streak>=3?"🔥":"✓"):"✗";
       el.querySelector(".st").textContent=st;
+      el.querySelector(".mv").textContent = H.phase==="reveal"&&p.delta>0 ? "▲"+p.delta : "";
+      if(showDelta&&p.last&&p.last.gained){ el.classList.remove("ping"); void el.offsetWidth; el.classList.add("ping"); }
       animateNum(el.querySelector(".sc"),p.score);
       if(showDelta&&p.last&&p.last.gained){ const d=el.querySelector(".delta"); d.textContent="+"+p.last.gained; d.classList.remove("go2"); void d.offsetWidth; d.classList.add("go2"); }
     });
@@ -737,7 +831,7 @@ function runPlayer(){
         $("ptiles").querySelectorAll("button").forEach(b=>b.classList.toggle("used",picked.includes(+b.dataset.i)));
         $("pSend").disabled=picked.length<3;
       };
-      $("ptiles").querySelectorAll("button").forEach(b=>b.onclick=()=>{ picked.push(+b.dataset.i); draw(true); });
+      $("ptiles").querySelectorAll("button").forEach(b=>b.onclick=()=>{ picked.push(+b.dataset.i); sfx.tap(); draw(true); });
       $("pSend").onclick=()=>send(s,picked.slice());
     } else {
       pv.innerHTML=head+`<div class="popts">${s.opts.map((t,i)=>`<button class="popt" data-i="${i}" style="animation-delay:${i*.06}s"><span class="k">${"ABCD"[i]}</span>${esc(t)}</button>`).join("")}</div>`;
@@ -745,22 +839,28 @@ function runPlayer(){
     }
     const bar=$("pbar"); requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.transition=`width ${s.endsIn}ms linear`; bar.style.width="0%"; }));
   }
-  function send(s,v){ myAns=v; ansQid=s.qid; acked=false; net.send({t:"ans",id:me.id,qid:s.qid,v}); key=s.phase+s.qid+"sent"; sentScreen(); if(navigator.vibrate) navigator.vibrate(30); }
+  function send(s,v){ myAns=v; ansQid=s.qid; acked=false; net.send({t:"ans",id:me.id,qid:s.qid,v}); key=s.phase+s.qid+"sent"; sfx.send(); sentScreen(); if(navigator.vibrate) navigator.vibrate(30); }
   function sentScreen(){ pv.innerHTML=`<div class="pcenter"><div class="pbig fly" style="animation-name:fly">📦</div><div class="ptitle">Package sent!</div><div class="prank">Out for delivery… watch the big screen</div></div>`; }
   function result(s){
     const r=s.res&&s.res[me.id]; if(!r){ center("⏳","Just in time","You'll play the next delivery"); return; }
-    const [ok,gained,sc,rank,streak]=r;
-    if(ok===1){ sfx.ok(); burst(40); if(navigator.vibrate) navigator.vibrate([40,40,80]); }
+    const [ok,gained,sc,rank,streak,delta,fast]=r;
+    if(ok===1){ sfx.ok(); setTimeout(sfx.coins,350); burst(streak>=3?90:45); if(navigator.vibrate) navigator.vibrate([40,40,80]);
+      document.body.classList.remove("flash"); void document.body.offsetWidth; document.body.classList.add("flash"); }
+    else sfx.ko();
     pv.innerHTML=`<div class="pcenter enter">
       <div class="pstamp ${ok===1?"ok":"ko"}">${ok===1?"DELIVERED ✓":ok===2?"TOO LATE ✗":"LOST ✗"}</div>
-      <div class="pgain">${ok===1?"+"+gained+" pts":"+0"}${streak>=3?" 🔥×1.5":""}</div>
+      <div class="pgain" id="pGain">+0</div>
+      ${fast?`<div class="pfast">⚡ Fastest courier!</div>`:""}
+      <div class="meter">${[0,1,2].map(i=>`<i class="${i<Math.min(streak,3)?"on":""}"></i>`).join("")}<span>${streak>=3?"🔥 ON FIRE ×1.5":"3 in a row = 🔥"}</span></div>
       <div class="prank">You are <b>#${rank}</b> of ${s.n} · ${sc} pts</div>
+      ${delta>0?`<div class="pup">▲ Up ${delta} place${delta>1?"s":""}!</div>`:""}
       ${ok===1?"":`<div class="pans"><b>Correct:</b> ${esc(s.answer||"")}</div>`}
     </div>`;
+    if(gained){ const el=$("pGain"), t0=performance.now(); const step=n=>{ const k=Math.min(1,(n-t0)/700); el.textContent="+"+Math.round(gained*(1-Math.pow(1-k,3)))+" pts"; if(k<1&&el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   }
   function final(s){
     const r=s.res&&s.res[me.id]; const rank=r?r[3]:"-";
-    if(rank<=3) burst(160);
+    if(rank<=3){ setTimeout(()=>{ burst(180); sfx.win(); },3300); } 
     center(rank===1?"🏆":rank<=3?"🏅":me.av, rank===1?"Courier of the year!":`You finished #${rank}`, `${r?r[2]:0} points · ${s.n} couriers`);
   }
 }
